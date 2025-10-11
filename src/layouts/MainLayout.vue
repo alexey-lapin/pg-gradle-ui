@@ -1,32 +1,32 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { getSchemas } from '@/services/dbq-api'
 import Select from 'primevue/select'
 import Menubar from 'primevue/menubar'
+import Button from 'primevue/button'
+import type { MenuItem } from 'primevue/menuitem'
 
-const router = useRouter()
 const schemaStore = useSchemaStore()
 
 const schemas = ref<string[]>([])
 const loading = ref(false)
 
-const menuItems = ref([
+const menuItems = ref<MenuItem[]>([
   {
     label: 'Queues',
     icon: 'pi pi-list',
-    command: () => router.push('/queues'),
+    route: '/queues',
   },
   {
     label: 'Exceptions',
     icon: 'pi pi-exclamation-triangle',
-    command: () => router.push('/exceptions'),
+    route: '/exceptions',
   },
   {
     label: 'Modules',
     icon: 'pi pi-box',
-    command: () => router.push('/modules'),
+    route: '/modules',
   },
 ])
 
@@ -53,6 +53,17 @@ onMounted(async () => {
           <i class="pi pi-database text-2xl text-primary"></i>
           <span class="text-xl font-semibold">DBQ Admin</span>
         </div>
+      </template>
+      <template #item="{ item, label }">
+        <RouterLink v-if="item.route" v-slot="{ navigate, isActive }" :to="item.route" custom>
+          <Button
+            :label="typeof label === 'function' ? label() : label"
+            :icon="item.icon"
+            text
+            :severity="isActive ? 'primary' : 'secondary'"
+            @click="navigate"
+          />
+        </RouterLink>
       </template>
       <template #end>
         <div class="flex items-center gap-2 px-3">
