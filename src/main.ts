@@ -1,4 +1,5 @@
 import './assets/tailwind.css'
+import 'primeicons/primeicons.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -9,15 +10,28 @@ import router from './router'
 import PrimeVue from 'primevue/config'
 import Aura from '@primeuix/themes/aura'
 
-const app = createApp(App)
+async function enableMocking() {
+  if (import.meta.env.MODE !== 'development') {
+    return
+  }
 
-app.use(createPinia())
-app.use(router)
-app.use(PrimeVue, {
-  theme: {
-    preset: Aura,
-  },
+  const { worker } = await import('./mocks/browser')
+
+  return worker.start({
+    onUnhandledRequest: 'bypass',
+  })
+}
+
+enableMocking().then(() => {
+  const app = createApp(App)
+
+  app.use(createPinia())
+  app.use(router)
+  app.use(PrimeVue, {
+    theme: {
+      preset: Aura,
+    },
+  })
+
+  app.mount('#app')
 })
-
-app.mount('#app')
-import 'primeicons/primeicons.css'
