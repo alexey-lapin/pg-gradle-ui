@@ -121,17 +121,13 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-surface-900">Queue Explorer</h1>
-    </div>
-
     <Message v-if="!schemaStore.selectedSchema" severity="info">
       Please select a schema from the navbar to continue
     </Message>
 
     <div v-else class="space-y-4">
-      <div class="flex items-center gap-3">
-        <label class="text-sm font-medium">Queue:</label>
+      <div class="flex items-center gap-4">
+        <h1 class="text-3xl font-bold text-surface-900">Queue Explorer</h1>
         <Select
           v-model="selectedQueue"
           :options="queues"
