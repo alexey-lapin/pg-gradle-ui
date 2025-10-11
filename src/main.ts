@@ -20,3 +20,4 @@ app.use(PrimeVue, {
 })
 
 app.mount('#app')
+import 'primeicons/primeicons.css'

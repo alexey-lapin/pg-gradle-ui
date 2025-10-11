@@ -1,8 +1,31 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import QueuesView from '@/views/QueuesView.vue'
+import ExceptionsView from '@/views/ExceptionsView.vue'
+import ModulesView from '@/views/ModulesView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [],
+  routes: [
+    {
+      path: '/',
+      redirect: '/queues',
+    },
+    {
+      path: '/queues',
+      name: 'queues',
+      component: QueuesView,
+    },
+    {
+      path: '/exceptions',
+      name: 'exceptions',
+      component: ExceptionsView,
+    },
+    {
+      path: '/modules',
+      name: 'modules',
+      component: ModulesView,
+    },
+  ],
 })
 
 export default router
