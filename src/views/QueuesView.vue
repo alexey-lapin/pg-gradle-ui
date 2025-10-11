@@ -98,6 +98,37 @@ const getStatusSeverity = (status: MessageStatus) => {
   return status === 'PENDING' ? 'warn' : 'success'
 }
 
+const getHeaderPrefix = (key: string): string => {
+  const parts = key.split('.')
+  return parts.length > 1 ? parts[0]! : ''
+}
+
+const getSortedHeaders = (headers: Record<string, string>) => {
+  return Object.entries(headers).sort(([a], [b]) => a.localeCompare(b))
+}
+
+const getHeaderGroups = (headers: Record<string, string>) => {
+  const sorted = getSortedHeaders(headers)
+  const groups: { prefix: string; headers: [string, string][] }[] = []
+
+  sorted.forEach(([key, value]) => {
+    const prefix = getHeaderPrefix(key)
+    const lastGroup = groups[groups.length - 1]
+
+    if (lastGroup && lastGroup.prefix === prefix) {
+      lastGroup.headers.push([key, value])
+    } else {
+      groups.push({ prefix, headers: [[key, value]] })
+    }
+  })
+
+  return groups
+}
+
+const getGroupClass = (index: number): string => {
+  return index % 2 === 0 ? 'bg-primary-50' : 'bg-surface-50'
+}
+
 watch(
   () => schemaStore.selectedSchema,
   () => {
@@ -148,6 +179,26 @@ onMounted(() => {
         <Column field="msgDate" header="Date" sortable />
         <Column field="msgCategory" header="Category" sortable />
         <Column field="correlationId" header="Correlation ID" sortable />
+        <Column header="Headers">
+          <template #body="{ data }">
+            <div class="flex flex-col gap-1">
+              <div
+                v-for="(group, index) in getHeaderGroups(data.msgHeaders)"
+                :key="group.prefix + index"
+                :class="['px-2 py-1 rounded', getGroupClass(index)]"
+              >
+                <div
+                  v-for="[key, value] in group.headers"
+                  :key="key"
+                  class="text-xs font-mono text-surface-900"
+                  :title="`${key}: ${value}`"
+                >
+                  {{ key }}: {{ value }}
+                </div>
+              </div>
+            </div>
+          </template>
+        </Column>
         <Column field="status" header="Status">
           <template #body="{ data }">
             <Tag :value="data.status" :severity="getStatusSeverity(data.status)" />

@@ -17,17 +17,45 @@ function generateMessage(
   const date = new Date()
   date.setDate(date.getDate() - daysAgo)
 
+  const headerVariations: Record<string, string>[] = [
+    {
+      'user.id': `user-${Math.floor(Math.random() * 1000)}`,
+      'user.name': 'John Doe',
+      'request.id': `req-${Math.random().toString(36).substring(7)}`,
+      'request.method': 'POST',
+      source: 'api-gateway',
+      version: '1.0',
+    },
+    {
+      'user.id': `user-${Math.floor(Math.random() * 1000)}`,
+      'user.email': 'user@example.com',
+      'user.role': 'admin',
+      'app.version': '2.3.1',
+      'app.environment': 'production',
+      source: 'web-app',
+    },
+    {
+      'request.id': `req-${Math.random().toString(36).substring(7)}`,
+      'request.method': 'GET',
+      'request.path': '/api/users',
+      'system.hostname': 'server-01',
+      'system.pid': String(Math.floor(Math.random() * 10000)),
+    },
+    {
+      'user.id': `user-${Math.floor(Math.random() * 1000)}`,
+      'trace.id': `trace-${Math.random().toString(36).substring(7)}`,
+      'trace.span': `span-${Math.random().toString(36).substring(7)}`,
+      version: '1.2',
+    },
+  ]
+
   return {
     msgId: id,
     msgDate: date.toISOString().split('T')[0]!,
     msgCategory: category,
     correlationId: `corr-${Math.random().toString(36).substring(7)}`,
     status,
-    msgHeaders: {
-      source: 'api-gateway',
-      version: '1.0',
-      userId: `user-${Math.floor(Math.random() * 1000)}`,
-    },
+    msgHeaders: headerVariations[id % headerVariations.length]!,
   }
 }
 
