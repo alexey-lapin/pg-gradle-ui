@@ -9,8 +9,8 @@ export interface Message {
   msgHeaders: Record<string, string>
 }
 
-export interface MessagesResponse {
-  content: Message[]
+export interface Page<T> {
+  content: T[]
   totalElements: number
   totalPages: number
   size: number

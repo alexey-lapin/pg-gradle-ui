@@ -23,9 +23,15 @@ export const handlers = [
     const allMessages = messagesByQueue[queueName as string] || []
     const start = page * size
     const end = start + size
-    const messages = allMessages.slice(start, end)
+    const content = allMessages.slice(start, end)
 
-    return HttpResponse.json(messages)
+    return HttpResponse.json({
+      content,
+      totalElements: allMessages.length,
+      totalPages: Math.ceil(allMessages.length / size),
+      size,
+      number: page,
+    })
   }),
 
   http.get(

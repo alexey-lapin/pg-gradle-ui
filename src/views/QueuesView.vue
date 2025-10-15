@@ -25,6 +25,13 @@ const payloadLoading = ref(false)
 
 const currentPage = ref(0)
 const pageSize = ref(10)
+const totalRecords = ref(0)
+
+const onPage = (event: { page: number; rows: number }) => {
+  currentPage.value = event.page
+  pageSize.value = event.rows
+  loadMessages()
+}
 
 const loadQueues = async () => {
   if (!schemaStore.selectedSchema) return
@@ -44,12 +51,14 @@ const loadMessages = async () => {
 
   loading.value = true
   try {
-    messages.value = await getMessages(
+    const response = await getMessages(
       schemaStore.selectedSchema,
       selectedQueue.value,
       currentPage.value,
       pageSize.value,
     )
+    messages.value = response.content
+    totalRecords.value = response.totalElements
   } catch (error) {
     console.error('Failed to load messages:', error)
   } finally {
@@ -173,6 +182,12 @@ onMounted(() => {
         :value="messages"
         :loading="loading"
         striped-rows
+        paginator
+        lazy
+        :rows="pageSize"
+        :total-records="totalRecords"
+        :rows-per-page-options="[10, 25, 50]"
+        @page="onPage"
         class="border border-surface-200 rounded-lg"
       >
         <Column field="msgId" header="Message ID" sortable />

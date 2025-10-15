@@ -1,4 +1,4 @@
-import type { Message, MessageStatus } from '@/types/dbq'
+import type { Message, MessageStatus, Page } from '@/types/dbq'
 
 const API_BASE = '/api/dbq/admin'
 
@@ -31,8 +31,8 @@ export async function getMessages(
   queueName: string,
   page: number = 0,
   size: number = 10,
-): Promise<Message[]> {
-  return fetchApi<Message[]>(
+): Promise<Page<Message>> {
+  return fetchApi<Page<Message>>(
     `${API_BASE}/schemas/${schemaName}/queues/${queueName}?page=${page}&size=${size}`,
   )
 }
@@ -55,14 +55,11 @@ export async function updateMessageStatus(
   msgId: number,
   status: MessageStatus,
 ): Promise<void> {
-  await fetch(
-    `${API_BASE}/schemas/${schemaName}/queues/${queueName}/${msgDate}/${msgId}/status`,
-    {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ status }),
+  await fetch(`${API_BASE}/schemas/${schemaName}/queues/${queueName}/${msgDate}/${msgId}/status`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
     },
-  )
+    body: JSON.stringify({ status }),
+  })
 }
