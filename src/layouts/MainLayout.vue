@@ -5,6 +5,7 @@ import { getSchemas } from '@/services/dbq-api'
 import Select from 'primevue/select'
 import Menubar from 'primevue/menubar'
 import Button from 'primevue/button'
+import Tag from 'primevue/tag'
 import type { MenuItem } from 'primevue/menuitem'
 
 const schemaStore = useSchemaStore()
@@ -49,9 +50,10 @@ onMounted(async () => {
   <div class="min-h-screen bg-surface-50">
     <Menubar :model="menuItems" class="border-b border-surface-200">
       <template #start>
-        <div class="flex items-center gap-3 px-3">
-          <i class="pi pi-database text-2xl text-primary"></i>
-          <span class="text-xl font-semibold">DBQ Admin</span>
+        <div class="flex items-center gap-2 px-3">
+          <i class="pi pi-database text-2xl text-primary-800"></i>
+          <Tag value="DBQ" class="text-white text-xl bg-primary-800" />
+          <span class="text-xl font-semibold text-surface-600">Admin</span>
         </div>
       </template>
       <template #item="{ item, label }">
