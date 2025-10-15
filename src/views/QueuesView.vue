@@ -95,7 +95,7 @@ const changeStatus = async (message: MessageType, newStatus: MessageStatus) => {
 }
 
 const getStatusSeverity = (status: MessageStatus) => {
-  return status === 'PENDING' ? 'warn' : 'success'
+  return status === 'PENDING' ? 'primary' : 'secondary'
 }
 
 const getHeaderPrefix = (key: string): string => {
@@ -208,23 +208,23 @@ onMounted(() => {
             <div class="flex gap-2">
               <Button
                 icon="pi pi-eye"
-                severity="info"
+                severity="secondary"
                 size="small"
                 text
                 @click="viewPayload(data)"
               />
               <Button
                 v-if="data.status === 'PROCESSED'"
-                label="Mark Pending"
-                severity="warn"
+                icon="pi pi-refresh"
+                severity="primary"
                 size="small"
                 text
                 @click="changeStatus(data, 'PENDING')"
               />
               <Button
                 v-else
-                label="Mark Processed"
-                severity="success"
+                icon="pi pi-check"
+                severity="secondary"
                 size="small"
                 text
                 @click="changeStatus(data, 'PROCESSED')"
