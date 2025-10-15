@@ -179,7 +179,7 @@ onMounted(() => {
         <Column field="msgDate" header="Date" sortable />
         <Column field="msgCategory" header="Category" sortable />
         <Column field="correlationId" header="Correlation ID" sortable />
-        <Column header="Headers">
+        <Column header="Headers" style="max-width: 300px">
           <template #body="{ data }">
             <div class="flex flex-col gap-1">
               <div
@@ -190,8 +190,7 @@ onMounted(() => {
                 <div
                   v-for="[key, value] in group.headers"
                   :key="key"
-                  class="text-xs font-mono text-surface-900"
-                  :title="`${key}: ${value}`"
+                  class="text-xs font-mono text-surface-900 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative hover:bg-inherit cursor-default"
                 >
                   {{ key }}: {{ value }}
                 </div>

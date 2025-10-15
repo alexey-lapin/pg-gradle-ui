@@ -28,7 +28,7 @@ function generateMessage(
     },
     {
       'user.id': `user-${Math.floor(Math.random() * 1000)}`,
-      'user.email': 'user@example.com',
+      'user.email': 'john.doe.with.a.very.long.email.address@example.com',
       'user.role': 'admin',
       'app.version': '2.3.1',
       'app.environment': 'production',
@@ -37,14 +37,16 @@ function generateMessage(
     {
       'request.id': `req-${Math.random().toString(36).substring(7)}`,
       'request.method': 'GET',
-      'request.path': '/api/users',
-      'system.hostname': 'server-01',
+      'request.path': '/api/v1/users/profile/settings/notifications/preferences',
+      'system.hostname': 'server-01.production.us-east-1.example.com',
       'system.pid': String(Math.floor(Math.random() * 10000)),
     },
     {
       'user.id': `user-${Math.floor(Math.random() * 1000)}`,
-      'trace.id': `trace-${Math.random().toString(36).substring(7)}`,
+      'trace.id': `trace-${Math.random().toString(36).substring(7)}-${Math.random().toString(36).substring(7)}`,
       'trace.span': `span-${Math.random().toString(36).substring(7)}`,
+      'error.message':
+        'An unexpected error occurred while processing the user authentication request',
       version: '1.2',
     },
   ]
