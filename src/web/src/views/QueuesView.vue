@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useSchemaStore } from '@/stores/schema'
-import { getQueues, getMessages, getMessagePayload, updateMessageStatus } from '@/services/dbq-api'
+import { getMessagePayload, getMessages, getQueues, updateMessageStatus } from '@/services/dbq-api'
 import type { Message as MessageType, MessageStatus } from '@/types/dbq'
 import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'
@@ -135,7 +135,7 @@ const getHeaderGroups = (headers: Record<string, string>) => {
 }
 
 const getGroupClass = (index: number): string => {
-  return index % 2 === 0 ? 'bg-primary-50' : 'bg-surface-50'
+  return index % 2 === 0 ? 'bg-primary-50 dark:bg-primary-950' : 'bg-surface-50 dark:bg-surface-800'
 }
 
 watch(
@@ -167,7 +167,7 @@ onMounted(() => {
 
     <div v-else class="space-y-4">
       <div class="flex items-center gap-4">
-        <h1 class="text-3xl font-bold text-surface-900">Queue Explorer</h1>
+        <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
         <Select
           v-model="selectedQueue"
           :options="queues"
@@ -188,12 +188,12 @@ onMounted(() => {
         :total-records="totalRecords"
         :rows-per-page-options="[10, 25, 50]"
         @page="onPage"
-        class="border border-surface-200 rounded-lg"
+        class1="border border-surface-200 rounded-lg"
       >
-        <Column field="msgId" header="Message ID" sortable />
-        <Column field="msgDate" header="Date" sortable />
-        <Column field="msgCategory" header="Category" sortable />
-        <Column field="correlationId" header="Correlation ID" sortable />
+        <Column field="msgId" header="Message ID" />
+        <Column field="msgDate" header="Date" />
+        <Column field="msgCategory" header="Category" />
+        <Column field="correlationId" header="Correlation ID" />
         <Column header="Headers" style="max-width: 300px">
           <template #body="{ data }">
             <div class="flex flex-col gap-1">
@@ -205,7 +205,7 @@ onMounted(() => {
                 <div
                   v-for="[key, value] in group.headers"
                   :key="key"
-                  class="text-xs font-mono text-surface-900 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative hover:bg-inherit cursor-default"
+                  class="text-xs font-mono text-surface-900 dark:text-surface-0 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative hover:bg-inherit cursor-default"
                 >
                   {{ key }}: {{ value }}
                 </div>
@@ -256,10 +256,14 @@ onMounted(() => {
       :style="{ width: '50vw' }"
       modal
     >
-      <div v-if="payloadLoading" class="text-center p-4">Loading...</div>
-      <pre v-else class="bg-surface-100 p-4 rounded overflow-auto max-h-96">{{
-        JSON.stringify(selectedPayload, null, 2)
-      }}</pre>
+      <div v-if="payloadLoading" class="text-center p-4 text-surface-900 dark:text-surface-0">
+        Loading...
+      </div>
+      <pre
+        v-else
+        class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto max-h-96"
+        >{{ JSON.stringify(selectedPayload, null, 2) }}</pre
+      >
     </Dialog>
   </div>
 </template>

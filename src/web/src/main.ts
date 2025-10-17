@@ -50,6 +50,7 @@ enableMocking().then(() => {
     theme: {
       preset,
       options: {
+        darkModeSelector: '.dark',
         cssLayer: {
           name: 'primevue',
           order: 'theme, base, primevue',

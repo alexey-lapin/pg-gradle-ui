@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useDark, useToggle } from '@vueuse/core'
 import { useSchemaStore } from '@/stores/schema'
 import { getSchemas } from '@/services/dbq-api'
 import Select from 'primevue/select'
@@ -12,6 +13,9 @@ const schemaStore = useSchemaStore()
 
 const schemas = ref<string[]>([])
 const loading = ref(false)
+
+const isDark = useDark({ selector: 'html', attribute: 'class', valueDark: 'dark' })
+const toggleDark = useToggle(isDark)
 
 const menuItems = ref<MenuItem[]>([
   {
@@ -47,13 +51,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-surface-50">
-    <Menubar :model="menuItems" class="border-b border-surface-200">
+  <div class="min-h-screen">
+    <Menubar :model="menuItems">
       <template #start>
         <div class="flex items-center gap-2 px-3">
-          <i class="pi pi-database text-2xl text-primary-800"></i>
+          <i class="pi pi-database text-2xl text-primary-800 dark:text-primary-200"></i>
           <Tag value="DBQ" class="text-white text-xl bg-primary-800" />
-          <span class="text-xl font-semibold text-surface-600">Admin</span>
+          <span class="text-xl font-semibold text-surface-900 dark:text-surface-0">Admin</span>
         </div>
       </template>
       <template #item="{ item, label }">
@@ -69,7 +73,7 @@ onMounted(async () => {
       </template>
       <template #end>
         <div class="flex items-center gap-2 px-3">
-          <label class="text-sm font-medium">Schema:</label>
+          <label class="text-sm font-medium text-surface-900 dark:text-surface-0">Schema:</label>
           <Select
             v-model="schemaStore.selectedSchema"
             :options="schemas"
@@ -77,6 +81,7 @@ onMounted(async () => {
             :loading="loading"
             class="w-48"
           />
+          <Button :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'" text @click="toggleDark()" />
         </div>
       </template>
     </Menubar>
