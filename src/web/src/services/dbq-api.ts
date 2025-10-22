@@ -1,4 +1,4 @@
-import type { Message, MessageStatus, Page } from '@/types/dbq'
+import type { Message, MessageStatus, Page, UserInfo } from '@/types/dbq'
 
 const API_BASE = '/api/dbq/admin'
 
@@ -62,4 +62,8 @@ export async function updateMessageStatus(
     },
     body: JSON.stringify({ status }),
   })
+}
+
+export async function getUserInfo(): Promise<UserInfo> {
+  return fetchApi<UserInfo>(`${API_BASE}/info/user`)
 }

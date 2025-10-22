@@ -24,3 +24,10 @@ export interface Schema {
 export interface Queue {
   name: string
 }
+
+export interface UserInfo {
+  email?: string | null
+  givenName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+}

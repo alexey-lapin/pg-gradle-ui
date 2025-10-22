@@ -70,4 +70,13 @@ export const handlers = [
       return HttpResponse.json({ success: true })
     },
   ),
+
+  http.get(`${API_BASE}/info/user`, () => {
+    return HttpResponse.json({
+      email: 'john.doe@example.com',
+      givenName: 'John',
+      lastName: 'Doe',
+      fullName: 'John Doe',
+    })
+  }),
 ]
