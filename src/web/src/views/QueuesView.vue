@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useSchemaStore } from '@/stores/schema'
+import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, getQueues, updateMessageStatus } from '@/services/dbq-api'
 import type { Message as MessageType, MessageStatus } from '@/types/dbq'
+import AutoComplete from 'primevue/autocomplete'
 import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -12,9 +14,12 @@ import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 
 const schemaStore = useSchemaStore()
+const queuesStore = useQueuesStore()
 
 const queues = ref<string[]>([])
 const selectedQueue = ref<string | null>(null)
+const queueInput = ref<string>('')
+const filteredQueues = ref<string[]>([])
 const messages = ref<MessageType[]>([])
 const loading = ref(false)
 const queuesLoading = ref(false)
@@ -24,13 +29,26 @@ const selectedPayload = ref<unknown>(null)
 const payloadLoading = ref(false)
 
 const currentPage = ref(0)
-const pageSize = ref(10)
 const totalRecords = ref(0)
 
 const onPage = (event: { page: number; rows: number }) => {
   currentPage.value = event.page
-  pageSize.value = event.rows
+  queuesStore.pageSize = event.rows
   loadMessages()
+}
+
+const searchQueues = (event: { query: string }) => {
+  if (!event.query) {
+    filteredQueues.value = queues.value
+  } else {
+    filteredQueues.value = queues.value.filter((queue) =>
+      queue.toLowerCase().includes(event.query.toLowerCase()),
+    )
+  }
+}
+
+const onQueueSelect = (event: { value: string }) => {
+  selectedQueue.value = event.value
 }
 
 const loadQueues = async () => {
@@ -55,7 +73,7 @@ const loadMessages = async () => {
       schemaStore.selectedSchema,
       selectedQueue.value,
       currentPage.value,
-      pageSize.value,
+      queuesStore.pageSize,
     )
     messages.value = response.content
     totalRecords.value = response.totalElements
@@ -142,6 +160,7 @@ watch(
   () => schemaStore.selectedSchema,
   () => {
     selectedQueue.value = null
+    queueInput.value = ''
     messages.value = []
     loadQueues()
   },
@@ -168,12 +187,28 @@ onMounted(() => {
     <div v-else class="space-y-4">
       <div class="flex items-center gap-4">
         <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
-        <Select
-          v-model="selectedQueue"
-          :options="queues"
+        <AutoComplete
+          v-model="queueInput"
+          :suggestions="filteredQueues"
           placeholder="Select a queue"
           :loading="queuesLoading"
-          class="w-64"
+          dropdown
+          force-selection
+          show-clear
+          class="min-w-80"
+          @complete="searchQueues"
+          @item-select="onQueueSelect"
+          @change="selectedQueue = $event.value ? selectedQueue : null"
+        />
+        <Button
+          v-if="selectedQueue"
+          label="Refresh"
+          icon="pi pi-refresh"
+          severity="secondary"
+          :loading="loading"
+          class="ml-auto"
+          outlined
+          @click="loadMessages"
         />
       </div>
 
@@ -182,19 +217,19 @@ onMounted(() => {
         :value="messages"
         :loading="loading"
         striped-rows
+        row-hover
         paginator
         lazy
-        :rows="pageSize"
+        :rows="queuesStore.pageSize"
         :total-records="totalRecords"
-        :rows-per-page-options="[10, 25, 50]"
+        table-style="table-layout: fixed"
         @page="onPage"
-        class1="border border-surface-200 rounded-lg"
       >
-        <Column field="msgId" header="Message ID" />
-        <Column field="msgDate" header="Date" />
-        <Column field="msgCategory" header="Category" />
-        <Column field="correlationId" header="Correlation ID" />
-        <Column header="Headers" style="max-width: 300px">
+        <Column field="msgId" header="ID" class="w-1/12" />
+        <Column field="msgDate" header="Date" class="w-1/12" />
+        <Column field="msgCategory" header="Category" class="w-2/12" />
+        <Column field="correlationId" header="Correlation ID" class="w-2/12" />
+        <Column header="Headers" class="w-4/12">
           <template #body="{ data }">
             <div class="flex flex-col gap-1">
               <div
@@ -213,12 +248,12 @@ onMounted(() => {
             </div>
           </template>
         </Column>
-        <Column field="status" header="Status">
+        <Column field="status" header="Status" class="w-1/12">
           <template #body="{ data }">
             <Tag :value="data.status" :severity="getStatusSeverity(data.status)" />
           </template>
         </Column>
-        <Column header="Actions">
+        <Column header="Actions" class="w-1/12">
           <template #body="{ data }">
             <div class="flex gap-2">
               <Button
@@ -247,14 +282,25 @@ onMounted(() => {
             </div>
           </template>
         </Column>
+        <template #paginatorstart>
+          <span>Total: {{ totalRecords }} </span>
+        </template>
+        <template #paginatorend>
+          <Select
+            v-model="queuesStore.pageSize"
+            :options="[10, 20, 50, 100, 250]"
+            @change="onPage({ page: 0, rows: $event.value })"
+          />
+        </template>
       </DataTable>
     </div>
 
     <Dialog
       v-model:visible="payloadDialog"
       header="Message Payload"
-      :style="{ width: '50vw' }"
+      class="w-[50vw]"
       modal
+      dismissable-mask
     >
       <div v-if="payloadLoading" class="text-center p-4 text-surface-900 dark:text-surface-0">
         Loading...
