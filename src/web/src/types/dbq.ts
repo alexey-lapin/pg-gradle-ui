@@ -31,3 +31,11 @@ export interface UserInfo {
   lastName?: string | null
   fullName?: string | null
 }
+
+export interface Listener {
+  listenerName: string
+  caller: string
+  isDownOrFailing: boolean
+  count: number
+  lastExecutionTimestamp: string
+}

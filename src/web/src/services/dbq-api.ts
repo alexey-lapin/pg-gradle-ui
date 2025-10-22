@@ -1,4 +1,4 @@
-import type { Message, MessageStatus, Page, UserInfo } from '@/types/dbq'
+import type { Listener, Message, MessageStatus, Page, UserInfo } from '@/types/dbq'
 
 const API_BASE = '/api/dbq/admin'
 
@@ -66,4 +66,8 @@ export async function updateMessageStatus(
 
 export async function getUserInfo(): Promise<UserInfo> {
   return fetchApi<UserInfo>(`${API_BASE}/info/user`)
+}
+
+export async function getListeners(): Promise<Listener[]> {
+  return fetchApi<Listener[]>(`${API_BASE}/listeners`)
 }

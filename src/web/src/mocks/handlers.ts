@@ -79,4 +79,44 @@ export const handlers = [
       fullName: 'John Doe',
     })
   }),
+
+  http.get(`${API_BASE}/listeners`, () => {
+    return HttpResponse.json([
+      {
+        listenerName: 'OrderProcessor',
+        caller: 'com.example.service.OrderService',
+        isDownOrFailing: false,
+        count: 1523,
+        lastExecutionTimestamp: '2025-10-21T14:30:45Z',
+      },
+      {
+        listenerName: 'EmailNotifier',
+        caller: 'com.example.notification.EmailService',
+        isDownOrFailing: false,
+        count: 892,
+        lastExecutionTimestamp: '2025-10-21T14:29:12Z',
+      },
+      {
+        listenerName: 'PaymentHandler',
+        caller: 'com.example.payment.PaymentService',
+        isDownOrFailing: true,
+        count: 45,
+        lastExecutionTimestamp: '2025-10-21T12:15:33Z',
+      },
+      {
+        listenerName: 'InventorySync',
+        caller: 'com.example.inventory.SyncService',
+        isDownOrFailing: false,
+        count: 3421,
+        lastExecutionTimestamp: '2025-10-21T14:31:01Z',
+      },
+      {
+        listenerName: 'AuditLogger',
+        caller: 'com.example.audit.LogService',
+        isDownOrFailing: true,
+        count: 12,
+        lastExecutionTimestamp: '2025-10-21T10:42:18Z',
+      },
+    ])
+  }),
 ]
