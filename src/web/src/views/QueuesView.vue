@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, getQueues, updateMessageStatus } from '@/services/dbq-api'
@@ -13,6 +14,7 @@ import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 
+const router = useRouter()
 const schemaStore = useSchemaStore()
 const queuesStore = useQueuesStore()
 
@@ -156,6 +158,35 @@ const getGroupClass = (index: number): string => {
   return index % 2 === 0 ? 'bg-primary-50 dark:bg-primary-950' : 'bg-surface-50 dark:bg-surface-800'
 }
 
+const openPublish = () => {
+  if (!selectedQueue.value) return
+  queuesStore.setPublishData({ queue: selectedQueue.value })
+  router.push({ name: 'publish' })
+}
+
+const openPublishWithData = async (message: MessageType) => {
+  if (!schemaStore.selectedSchema || !selectedQueue.value) return
+
+  try {
+    const payload = await getMessagePayload(
+      schemaStore.selectedSchema,
+      selectedQueue.value,
+      message.msgDate,
+      message.msgId,
+    )
+    queuesStore.setPublishData({
+      queue: selectedQueue.value,
+      category: message.msgCategory,
+      correlationId: message.correlationId,
+      headers: JSON.stringify(message.msgHeaders, null, 2),
+      payload: JSON.stringify(payload, null, 2),
+    })
+    router.push({ name: 'publish' })
+  } catch (error) {
+    console.error('Failed to load payload:', error)
+  }
+}
+
 watch(
   () => schemaStore.selectedSchema,
   () => {
@@ -202,11 +233,19 @@ onMounted(() => {
         />
         <Button
           v-if="selectedQueue"
+          label="Publish"
+          icon="pi pi-plus"
+          severity="primary"
+          class="ml-auto"
+          outlined
+          @click="openPublish"
+        />
+        <Button
+          v-if="selectedQueue"
           label="Refresh"
           icon="pi pi-refresh"
           severity="secondary"
           :loading="loading"
-          class="ml-auto"
           outlined
           @click="loadMessages"
         />
@@ -257,6 +296,7 @@ onMounted(() => {
           <template #body="{ data }">
             <div class="flex gap-2">
               <Button
+                title="Retrieve Payload"
                 icon="pi pi-eye"
                 severity="secondary"
                 size="small"
@@ -264,7 +304,16 @@ onMounted(() => {
                 @click="viewPayload(data)"
               />
               <Button
+                title="Republish"
+                icon="pi pi-send"
+                severity="secondary"
+                size="small"
+                text
+                @click="openPublishWithData(data)"
+              />
+              <Button
                 v-if="data.status === 'PROCESSED'"
+                title="Mark as Pending"
                 icon="pi pi-refresh"
                 severity="primary"
                 size="small"
@@ -273,6 +322,7 @@ onMounted(() => {
               />
               <Button
                 v-else
+                title="Mark as Processed"
                 icon="pi pi-check"
                 severity="secondary"
                 size="small"
