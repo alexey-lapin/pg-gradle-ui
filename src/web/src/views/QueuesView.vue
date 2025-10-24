@@ -3,7 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
-import { getMessagePayload, getMessages, getQueues, updateMessageStatus } from '@/services/dbq-api'
+import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/dbq-api'
 import type { Message as MessageType, MessageStatus } from '@/types/dbq'
 import AutoComplete from 'primevue/autocomplete'
 import Select from 'primevue/select'
@@ -62,9 +62,7 @@ const loadQueues = async () => {
 
   queuesLoading.value = true
   try {
-    queues.value = await getQueues(schemaStore.selectedSchema)
-  } catch (error) {
-    console.error('Failed to load queues:', error)
+    queues.value = await queuesStore.loadQueues(schemaStore.selectedSchema)
   } finally {
     queuesLoading.value = false
   }
@@ -250,7 +248,7 @@ onMounted(() => {
           <Button
             v-if="selectedQueue"
             label="Publish"
-            icon="pi pi-plus"
+            icon="pi pi-envelope"
             severity="primary"
             outlined
             @click="openPublish"
@@ -290,7 +288,7 @@ onMounted(() => {
               <div
                 v-for="(group, index) in getHeaderGroups(data.msgHeaders)"
                 :key="group.prefix + index"
-                :class="['px-2 py-1 rounded', getGroupClass(index)]"
+                :class="['px-2 py-1 rounded border border-surface-300 dark:border-surface-600', getGroupClass(index)]"
               >
                 <div
                   v-for="[key, value] in group.headers"
@@ -321,7 +319,7 @@ onMounted(() => {
               />
               <Button
                 title="Republish"
-                icon="pi pi-send"
+                icon="pi pi-envelope"
                 severity="secondary"
                 size="small"
                 text

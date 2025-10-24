@@ -3,7 +3,7 @@ import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
-import { getQueues } from '@/services/dbq-api'
+
 import AutoComplete from 'primevue/autocomplete'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
@@ -111,9 +111,7 @@ const loadQueues = async () => {
 
   queuesLoading.value = true
   try {
-    queues.value = await getQueues(schemaStore.selectedSchema)
-  } catch (error) {
-    console.error('Failed to load queues:', error)
+    queues.value = await queuesStore.loadQueues(schemaStore.selectedSchema)
   } finally {
     queuesLoading.value = false
   }
