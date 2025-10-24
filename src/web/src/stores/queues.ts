@@ -1,24 +1,31 @@
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { ref } from 'vue'
+import { type Ref, ref } from 'vue'
 import { getQueues } from '@/services/dbq-api'
+import type { Queue } from '@/types/dbq.ts'
 
 export const useQueuesStore = defineStore('queues', () => {
   const pageSize = useLocalStorage('queues-page-size', 10)
 
-  const publishData = ref({
-    queue: '',
+  const publishData: Ref<{
+    queue: Queue | null
+    category: string
+    correlationId: string
+    headers: string
+    payload: string
+  }> = ref({
+    queue: null,
     category: '',
     correlationId: '',
     headers: '',
     payload: '',
   })
 
-  const queuesCache = ref<Record<string, string[]>>({})
+  const queuesCache = ref<Record<string, Queue[]>>({})
   const queuesLoading = ref<Record<string, boolean>>({})
 
   const setPublishData = (data: {
-    queue: string
+    queue: Queue | null
     category?: string
     correlationId?: string
     headers?: string
@@ -35,7 +42,7 @@ export const useQueuesStore = defineStore('queues', () => {
 
   const clearPublishData = () => {
     publishData.value = {
-      queue: '',
+      queue: null,
       category: '',
       correlationId: '',
       headers: '',
@@ -43,7 +50,7 @@ export const useQueuesStore = defineStore('queues', () => {
     }
   }
 
-  const loadQueues = async (schema: string): Promise<string[]> => {
+  const loadQueues = async (schema: string): Promise<Queue[]> => {
     if (queuesCache.value[schema]) {
       return queuesCache.value[schema]
     }

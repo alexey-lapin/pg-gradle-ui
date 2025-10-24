@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/dbq-api'
-import type { Message as MessageType, MessageStatus } from '@/types/dbq'
+import type { Message as MessageType, MessageStatus, Queue } from '@/types/dbq'
 import AutoComplete from 'primevue/autocomplete'
 import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'
@@ -21,10 +21,10 @@ const router = useRouter()
 const schemaStore = useSchemaStore()
 const queuesStore = useQueuesStore()
 
-const queues = ref<string[]>([])
-const selectedQueue = ref<string | null>(null)
+const queues = ref<Queue[]>([])
+const selectedQueue = ref<Queue | null>(null)
 const queueInput = ref<string>('')
-const filteredQueues = ref<string[]>([])
+const filteredQueues = ref<Queue[]>([])
 const messages = ref<MessageType[]>([])
 const loading = ref(false)
 const queuesLoading = ref(false)
@@ -50,12 +50,12 @@ const searchQueues = (event: { query: string }) => {
     filteredQueues.value = queues.value
   } else {
     filteredQueues.value = queues.value.filter((queue) =>
-      queue.toLowerCase().includes(event.query.toLowerCase()),
+      queue.queueName.toLowerCase().includes(event.query.toLowerCase()),
     )
   }
 }
 
-const onQueueSelect = (event: { value: string }) => {
+const onQueueSelect = (event: { value: Queue }) => {
   selectedQueue.value = event.value
 }
 
@@ -77,7 +77,7 @@ const loadMessages = async () => {
   try {
     const response = await getMessages(
       schemaStore.selectedSchema,
-      selectedQueue.value,
+      selectedQueue.value.queueName,
       currentPage.value,
       queuesStore.pageSize,
       rsqlFilter.value,
@@ -100,9 +100,8 @@ const viewPayload = async (message: MessageType) => {
   try {
     selectedPayload.value = await getMessagePayload(
       schemaStore.selectedSchema,
-      selectedQueue.value,
-      message.msgDate,
-      message.msgId,
+      message.payloadDate,
+      message.payloadId,
     )
   } catch (error) {
     console.error('Failed to load payload:', error)
@@ -130,7 +129,7 @@ const changeStatus = async (message: MessageType, newStatus: MessageStatus) => {
   try {
     await updateMessageStatus(
       schemaStore.selectedSchema,
-      selectedQueue.value,
+      selectedQueue.value.queueName,
       message.msgDate,
       message.msgId,
       newStatus,
@@ -188,7 +187,6 @@ const openPublishWithData = async (message: MessageType) => {
   try {
     const payload = await getMessagePayload(
       schemaStore.selectedSchema,
-      selectedQueue.value,
       message.msgDate,
       message.msgId,
     )
@@ -241,6 +239,7 @@ onMounted(() => {
           <AutoComplete
             v-model="queueInput"
             :suggestions="filteredQueues"
+            option-label="queueName"
             placeholder="Select a queue"
             :loading="queuesLoading"
             dropdown

@@ -5,6 +5,8 @@ export interface Message {
   msgDate: string
   msgCategory: string
   correlationId: string
+  payloadDate: string
+  payloadId: number
   status: MessageStatus
   msgHeaders: Record<string, string>
 }
@@ -22,7 +24,8 @@ export interface Schema {
 }
 
 export interface Queue {
-  name: string
+  schemaName: string
+  queueName: string
 }
 
 export interface UserInfo {

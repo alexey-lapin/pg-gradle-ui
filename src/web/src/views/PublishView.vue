@@ -9,15 +9,16 @@ import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import type { Queue } from '@/types/dbq.ts'
 
 const router = useRouter()
 const schemaStore = useSchemaStore()
 const queuesStore = useQueuesStore()
 
-const queues = ref<string[]>([])
-const selectedQueue = ref<string | null>(null)
+const queues = ref<Queue[]>([])
+const selectedQueue = ref<Queue | null>(null)
 const queueInput = ref<string>('')
-const filteredQueues = ref<string[]>([])
+const filteredQueues = ref<Queue[]>([])
 const queuesLoading = ref(false)
 
 const msgCategory = ref('')
@@ -97,12 +98,12 @@ const searchQueues = (event: { query: string }) => {
     filteredQueues.value = queues.value
   } else {
     filteredQueues.value = queues.value.filter((queue) =>
-      queue.toLowerCase().includes(event.query.toLowerCase()),
+      queue.queueName.toLowerCase().includes(event.query.toLowerCase()),
     )
   }
 }
 
-const onQueueSelect = (event: { value: string }) => {
+const onQueueSelect = (event: { value: Queue }) => {
   selectedQueue.value = event.value
 }
 
@@ -119,8 +120,8 @@ const loadQueues = async () => {
 
 onMounted(() => {
   const data = queuesStore.publishData
-  selectedQueue.value = data.queue || null
-  queueInput.value = data.queue
+  selectedQueue.value = data.queue
+  queueInput.value = data.queue?.queueName || ''
   msgCategory.value = data.category
   correlationIdValue.value = data.correlationId
   msgHeaders.value = data.headers
@@ -188,6 +189,7 @@ const handleCancel = () => {
             v-model="queueInput"
             :suggestions="filteredQueues"
             placeholder="Select a queue"
+            option-label="queueName"
             :loading="queuesLoading"
             dropdown
             force-selection

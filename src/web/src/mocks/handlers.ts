@@ -35,10 +35,10 @@ export const handlers = [
   }),
 
   http.get(
-    `${API_BASE}/schemas/:schemaName/queues/:queueName/:msgDate/:msgId/payload`,
+    `${API_BASE}/schemas/:schemaName/payloads/:date/:id`,
     ({ params }) => {
-      const { msgId } = params
-      const payload = payloadsByMessage[msgId as string] || {
+      const { id } = params
+      const payload = payloadsByMessage[id as string] || {
         message: 'Sample payload data',
         timestamp: new Date().toISOString(),
         data: {

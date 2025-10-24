@@ -1,11 +1,21 @@
-import type { Message, MessageStatus } from '@/types/dbq'
+import type { Message, MessageStatus, Queue } from '@/types/dbq'
 
 export const schemas = ['public', 'analytics', 'reporting']
 
-export const queuesBySchema: Record<string, string[]> = {
-  public: ['user-events', 'notifications', 'email-queue'],
-  analytics: ['event-processing', 'data-aggregation'],
-  reporting: ['report-generation', 'export-queue'],
+export const queuesBySchema: Record<string, Queue[]> = {
+  public: [
+    { schemaName: 'public', queueName: 'user-events' },
+    { schemaName: 'public', queueName: 'notifications' },
+    { schemaName: 'public', queueName: 'email-queue' },
+  ],
+  analytics: [
+    { schemaName: 'analytics', queueName: 'event-processing' },
+    { schemaName: 'analytics', queueName: 'data-aggregation' },
+  ],
+  reporting: [
+    { schemaName: 'reporting', queueName: 'report-generation' },
+    { schemaName: 'reporting', queueName: 'export-queue' },
+  ],
 }
 
 function generateMessage(
@@ -56,6 +66,8 @@ function generateMessage(
     msgDate: date.toISOString().split('T')[0]!,
     msgCategory: category,
     correlationId: `corr-${Math.random().toString(36).substring(7)}`,
+    payloadDate: date.toISOString().split('T')[0]!,
+    payloadId: Math.floor(Math.random() * 100000),
     status,
     msgHeaders: headerVariations[id % headerVariations.length]!,
   }

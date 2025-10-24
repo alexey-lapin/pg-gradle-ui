@@ -1,6 +1,6 @@
-import type { Listener, Message, MessageStatus, Page, UserInfo, VersionInfo } from '@/types/dbq'
+import type { Listener, Message, MessageStatus, Page, Queue, UserInfo, VersionInfo } from '@/types/dbq'
 
-const API_BASE = '/api/dbq/admin'
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/dbq/admin'
 
 async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -22,8 +22,8 @@ export async function getSchemas(): Promise<string[]> {
   return fetchApi<string[]>(`${API_BASE}/schemas`)
 }
 
-export async function getQueues(schemaName: string): Promise<string[]> {
-  return fetchApi<string[]>(`${API_BASE}/schemas/${schemaName}/queues`)
+export async function getQueues(schemaName: string): Promise<Queue[]> {
+  return fetchApi<Queue[]>(`${API_BASE}/schemas/${schemaName}/queues`)
 }
 
 export async function getMessages(
@@ -47,12 +47,11 @@ export async function getMessages(
 
 export async function getMessagePayload(
   schemaName: string,
-  queueName: string,
-  msgDate: string,
-  msgId: number,
+  date: string,
+  id: number,
 ): Promise<unknown> {
   return fetchApi<unknown>(
-    `${API_BASE}/schemas/${schemaName}/queues/${queueName}/${msgDate}/${msgId}/payload`,
+    `${API_BASE}/schemas/${schemaName}/payloads/${date}/${id}`,
   )
 }
 
