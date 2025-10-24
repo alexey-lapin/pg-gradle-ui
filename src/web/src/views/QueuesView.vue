@@ -31,7 +31,9 @@ const queuesLoading = ref(false)
 
 const payloadDialog = ref(false)
 const selectedPayload = ref<unknown>(null)
+const selectedMessage = ref<MessageType | null>(null)
 const payloadLoading = ref(false)
+const payloadCopied = ref(false)
 
 const currentPage = ref(0)
 const totalRecords = ref(0)
@@ -92,6 +94,7 @@ const loadMessages = async () => {
 const viewPayload = async (message: MessageType) => {
   if (!schemaStore.selectedSchema || !selectedQueue.value) return
 
+  selectedMessage.value = message
   payloadLoading.value = true
   payloadDialog.value = true
   try {
@@ -106,6 +109,18 @@ const viewPayload = async (message: MessageType) => {
     selectedPayload.value = { error: 'Failed to load payload' }
   } finally {
     payloadLoading.value = false
+  }
+}
+
+const copyPayload = async () => {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(selectedPayload.value, null, 2))
+    payloadCopied.value = true
+    setTimeout(() => {
+      payloadCopied.value = false
+    }, 2000)
+  } catch (error) {
+    console.error('Failed to copy payload:', error)
   }
 }
 
@@ -288,7 +303,10 @@ onMounted(() => {
               <div
                 v-for="(group, index) in getHeaderGroups(data.msgHeaders)"
                 :key="group.prefix + index"
-                :class="['px-2 py-1 rounded border border-surface-300 dark:border-surface-600', getGroupClass(index)]"
+                :class="[
+                  'px-2 py-1 rounded border border-surface-300 dark:border-surface-600',
+                  getGroupClass(index),
+                ]"
               >
                 <div
                   v-for="[key, value] in group.headers"
@@ -361,19 +379,52 @@ onMounted(() => {
 
     <Dialog
       v-model:visible="payloadDialog"
-      header="Message Payload"
-      class="w-[50vw]"
+      header="Message Details"
+      class="w-[60vw]"
       modal
       dismissable-mask
     >
       <div v-if="payloadLoading" class="text-center p-4 text-surface-900 dark:text-surface-0">
         Loading...
       </div>
-      <pre
-        v-else
-        class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto max-h-96"
-        >{{ JSON.stringify(selectedPayload, null, 2) }}</pre
-      >
+      <div v-else class="space-y-3">
+        <div class="flex gap-6 text-sm">
+          <div>
+            <span class="font-semibold text-surface-600 dark:text-surface-400">ID:</span>
+            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
+              selectedMessage?.msgId
+            }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-surface-600 dark:text-surface-400">Category:</span>
+            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
+              selectedMessage?.msgCategory || '-'
+            }}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-surface-600 dark:text-surface-400">Correlation:</span>
+            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
+              selectedMessage?.correlationId || '-'
+            }}</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-sm font-semibold text-surface-600 dark:text-surface-400">Payload</div>
+            <Button
+              :label="payloadCopied ? 'Copied!' : 'Copy'"
+              :icon="payloadCopied ? 'pi pi-check' : 'pi pi-copy'"
+              size="small"
+              text
+              @click="copyPayload"
+            />
+          </div>
+          <pre
+            class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto max-h-96"
+            >{{ JSON.stringify(selectedPayload, null, 2) }}</pre
+          >
+        </div>
+      </div>
     </Dialog>
   </div>
 </template>
