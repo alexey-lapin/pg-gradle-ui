@@ -13,6 +13,9 @@ import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
+import InputText from 'primevue/inputtext'
+import InputIcon from 'primevue/inputicon'
+import IconField from 'primevue/iconfield'
 
 const router = useRouter()
 const schemaStore = useSchemaStore()
@@ -32,6 +35,7 @@ const payloadLoading = ref(false)
 
 const currentPage = ref(0)
 const totalRecords = ref(0)
+const rsqlFilter = ref('')
 
 const onPage = (event: { page: number; rows: number }) => {
   currentPage.value = event.page
@@ -76,6 +80,7 @@ const loadMessages = async () => {
       selectedQueue.value,
       currentPage.value,
       queuesStore.pageSize,
+      rsqlFilter.value,
     )
     messages.value = response.content
     totalRecords.value = response.totalElements
@@ -199,6 +204,7 @@ watch(
 
 watch(selectedQueue, () => {
   currentPage.value = 0
+  rsqlFilter.value = ''
   loadMessages()
 })
 
@@ -216,39 +222,49 @@ onMounted(() => {
     </Message>
 
     <div v-else class="space-y-4">
-      <div class="flex items-center gap-4">
-        <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
-        <AutoComplete
-          v-model="queueInput"
-          :suggestions="filteredQueues"
-          placeholder="Select a queue"
-          :loading="queuesLoading"
-          dropdown
-          force-selection
-          show-clear
-          class="min-w-80"
-          @complete="searchQueues"
-          @item-select="onQueueSelect"
-          @change="selectedQueue = $event.value ? selectedQueue : null"
-        />
-        <Button
-          v-if="selectedQueue"
-          label="Publish"
-          icon="pi pi-plus"
-          severity="primary"
-          class="ml-auto"
-          outlined
-          @click="openPublish"
-        />
-        <Button
-          v-if="selectedQueue"
-          label="Refresh"
-          icon="pi pi-refresh"
-          severity="secondary"
-          :loading="loading"
-          outlined
-          @click="loadMessages"
-        />
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
+          <AutoComplete
+            v-model="queueInput"
+            :suggestions="filteredQueues"
+            placeholder="Select a queue"
+            :loading="queuesLoading"
+            dropdown
+            force-selection
+            show-clear
+            class="min-w-80"
+            @complete="searchQueues"
+            @item-select="onQueueSelect"
+            @change="selectedQueue = $event.value ? selectedQueue : null"
+          />
+          <IconField v-if="selectedQueue" class="flex-1">
+            <InputText
+              v-model="rsqlFilter"
+              placeholder="Filter (RSQL)"
+              class="w-full"
+              @keyup.enter="loadMessages"
+            />
+            <InputIcon class="pi pi-times cursor-pointer" @click="rsqlFilter = ''" />
+          </IconField>
+          <Button
+            v-if="selectedQueue"
+            label="Publish"
+            icon="pi pi-plus"
+            severity="primary"
+            outlined
+            @click="openPublish"
+          />
+          <Button
+            v-if="selectedQueue"
+            label="Refresh"
+            icon="pi pi-refresh"
+            severity="secondary"
+            :loading="loading"
+            outlined
+            @click="loadMessages"
+          />
+        </div>
       </div>
 
       <DataTable

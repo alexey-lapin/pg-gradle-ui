@@ -31,9 +31,17 @@ export async function getMessages(
   queueName: string,
   page: number = 0,
   size: number = 10,
+  filter?: string,
 ): Promise<Page<Message>> {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    size: size.toString(),
+  })
+  if (filter) {
+    params.append('filter', filter)
+  }
   return fetchApi<Page<Message>>(
-    `${API_BASE}/schemas/${schemaName}/queues/${queueName}?page=${page}&size=${size}`,
+    `${API_BASE}/schemas/${schemaName}/queues/${queueName}?${params.toString()}`,
   )
 }
 
