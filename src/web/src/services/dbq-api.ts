@@ -79,6 +79,6 @@ export async function getVersionInfo(): Promise<VersionInfo> {
   return fetchApi<VersionInfo>(`${API_BASE}/info/version`)
 }
 
-export async function getListeners(): Promise<Listener[]> {
-  return fetchApi<Listener[]>(`${API_BASE}/listeners`)
+export async function getListeners(schemaName: string): Promise<Listener[]> {
+  return fetchApi<Listener[]>(`${API_BASE}/schemas/${schemaName}/listeners`)
 }

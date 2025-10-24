@@ -123,6 +123,11 @@ const copyPayload = async () => {
   }
 }
 
+const clearFilter = () => {
+  rsqlFilter.value = ''
+  loadMessages()
+}
+
 const changeStatus = async (message: MessageType, newStatus: MessageStatus) => {
   if (!schemaStore.selectedSchema || !selectedQueue.value) return
 
@@ -187,8 +192,8 @@ const openPublishWithData = async (message: MessageType) => {
   try {
     const payload = await getMessagePayload(
       schemaStore.selectedSchema,
-      message.msgDate,
-      message.msgId,
+      message.payloadDate,
+      message.payloadId,
     )
     queuesStore.setPublishData({
       queue: selectedQueue.value,
@@ -257,7 +262,7 @@ onMounted(() => {
               class="w-full"
               @keyup.enter="loadMessages"
             />
-            <InputIcon class="pi pi-times cursor-pointer" @click="rsqlFilter = ''" />
+            <InputIcon class="pi pi-times cursor-pointer" @click="clearFilter" />
           </IconField>
           <Button
             v-if="selectedQueue"

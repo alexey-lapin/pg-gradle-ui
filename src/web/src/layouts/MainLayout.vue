@@ -24,7 +24,7 @@ const isDark = useDark({ selector: 'html', attribute: 'class', valueDark: 'dark'
 const toggleDark = useToggle(isDark)
 
 const avatarLabel = computed(() => {
-  if (!userInfo.value) return '👻'
+  if (!userInfo.value?.email) return '👻'
   const { givenName, lastName } = userInfo.value
   const first = givenName?.charAt(0)?.toUpperCase() || ''
   const last = lastName?.charAt(0)?.toUpperCase() || ''
@@ -136,7 +136,7 @@ onMounted(async () => {
             class="cursor-pointer"
             @click="toggleUserInfo"
           />
-          <Popover ref="avatarPopover">
+          <Popover v-if="userInfo?.email" ref="avatarPopover">
             <div v-if="userInfo" class="p-4 min-w-64">
               <div class="flex flex-col gap-2">
                 <div v-if="userInfo.fullName" class="font-semibold text-lg">
@@ -163,7 +163,7 @@ onMounted(async () => {
 
     <footer class="px-6 py-2">
       <div
-        v-if="versionInfo"
+        v-if="versionInfo?.version"
         class="text-xs text-surface-600 dark:text-surface-400 flex justify-center items-center"
       >
         <span>v{{ versionInfo.version }}</span>

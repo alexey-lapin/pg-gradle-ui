@@ -36,11 +36,12 @@ export interface UserInfo {
 }
 
 export interface Listener {
-  listenerName: string
+  name: string
+  queueName: string
   caller: string
-  isDownOrFailing: boolean
+  isDown: boolean
   count: number
-  lastExecutionTimestamp: string
+  lastSuccessfulExecution: string
 }
 
 export interface VersionInfo {

@@ -80,42 +80,47 @@ export const handlers = [
     })
   }),
 
-  http.get(`${API_BASE}/listeners`, () => {
+  http.get(`${API_BASE}/schemas/:schemaName/listeners`, () => {
     return HttpResponse.json([
       {
-        listenerName: 'OrderProcessor',
+        name: 'OrderProcessor',
+        queueName: 'orders-queue',
         caller: 'com.example.service.OrderService',
-        isDownOrFailing: false,
+        isDown: false,
         count: 1523,
-        lastExecutionTimestamp: '2025-10-21T14:30:45Z',
+        lastSuccessfulExecution: '2025-10-21T14:30:45Z',
       },
       {
-        listenerName: 'EmailNotifier',
+        name: 'EmailNotifier',
+        queueName: 'notifications-queue',
         caller: 'com.example.notification.EmailService',
-        isDownOrFailing: false,
+        isDown: false,
         count: 892,
-        lastExecutionTimestamp: '2025-10-21T14:29:12Z',
+        lastSuccessfulExecution: '2025-10-21T14:29:12Z',
       },
       {
-        listenerName: 'PaymentHandler',
+        name: 'PaymentHandler',
+        queueName: 'payments-queue',
         caller: 'com.example.payment.PaymentService',
-        isDownOrFailing: true,
+        isDown: true,
         count: 45,
-        lastExecutionTimestamp: '2025-10-21T12:15:33Z',
+        lastSuccessfulExecution: '2025-10-21T12:15:33Z',
       },
       {
-        listenerName: 'InventorySync',
+        name: 'InventorySync',
+        queueName: 'inventory-sync',
         caller: 'com.example.inventory.SyncService',
-        isDownOrFailing: false,
+        isDown: false,
         count: 3421,
-        lastExecutionTimestamp: '2025-10-21T14:31:01Z',
+        lastSuccessfulExecution: '2025-10-21T14:31:01Z',
       },
       {
-        listenerName: 'AuditLogger',
+        name: 'AuditLogger',
+        queueName: 'audit-logs',
         caller: 'com.example.audit.LogService',
-        isDownOrFailing: true,
+        isDown: true,
         count: 12,
-        lastExecutionTimestamp: '2025-10-21T10:42:18Z',
+        lastSuccessfulExecution: '2025-10-21T10:42:18Z',
       },
     ])
   }),
