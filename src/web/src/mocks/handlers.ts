@@ -119,4 +119,11 @@ export const handlers = [
       },
     ])
   }),
+
+  http.get(`${API_BASE}/info/version`, () => {
+    return HttpResponse.json({
+      version: '1.0.0',
+      gitCommit: 'abc1234',
+    })
+  }),
 ]

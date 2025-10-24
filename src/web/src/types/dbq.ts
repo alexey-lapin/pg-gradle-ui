@@ -39,3 +39,8 @@ export interface Listener {
   count: number
   lastExecutionTimestamp: string
 }
+
+export interface VersionInfo {
+  version: string
+  gitCommit: string
+}

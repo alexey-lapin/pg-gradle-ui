@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useDark, useToggle } from '@vueuse/core'
 import { useSchemaStore } from '@/stores/schema'
-import { getSchemas, getUserInfo } from '@/services/dbq-api'
+import { getSchemas, getUserInfo, getVersionInfo } from '@/services/dbq-api'
 import Select from 'primevue/select'
 import Menubar from 'primevue/menubar'
 import Button from 'primevue/button'
@@ -10,13 +10,14 @@ import Tag from 'primevue/tag'
 import Avatar from 'primevue/avatar'
 import Popover from 'primevue/popover'
 import type { MenuItem } from 'primevue/menuitem'
-import type { UserInfo } from '@/types/dbq'
+import type { UserInfo, VersionInfo } from '@/types/dbq'
 
 const schemaStore = useSchemaStore()
 
 const schemas = ref<string[]>([])
 const loading = ref(false)
 const userInfo = ref<UserInfo | null>(null)
+const versionInfo = ref<VersionInfo | null>(null)
 const avatarPopover = ref()
 
 const isDark = useDark({ selector: 'html', attribute: 'class', valueDark: 'dark' })
@@ -40,6 +41,7 @@ const showSeparateName = computed(() => {
 })
 
 const toggleUserInfo = (event: Event) => {
+  if (!userInfo.value) return
   avatarPopover.value.toggle(event)
 }
 
@@ -64,14 +66,32 @@ const menuItems = ref<MenuItem[]>([
 onMounted(async () => {
   loading.value = true
   try {
-    const [schemasData, user] = await Promise.all([getSchemas(), getUserInfo()])
-    schemas.value = schemasData
-    userInfo.value = user
-    if (!schemaStore.selectedSchema && schemas.value.length > 0) {
-      schemaStore.setSchema(schemas.value[0] ?? null)
+    const [schemasResult, userResult, versionResult] = await Promise.allSettled([
+      getSchemas(),
+      getUserInfo(),
+      getVersionInfo(),
+    ])
+
+    if (schemasResult.status === 'fulfilled') {
+      schemas.value = schemasResult.value
+      if (!schemaStore.selectedSchema && schemas.value.length > 0) {
+        schemaStore.setSchema(schemas.value[0] ?? null)
+      }
+    } else {
+      console.error('Failed to load schemas:', schemasResult.reason)
     }
-  } catch (error) {
-    console.error('Failed to load data:', error)
+
+    if (userResult.status === 'fulfilled') {
+      userInfo.value = userResult.value
+    } else {
+      console.error('Failed to load user info:', userResult.reason)
+    }
+
+    if (versionResult.status === 'fulfilled') {
+      versionInfo.value = versionResult.value
+    } else {
+      console.error('Failed to load version info:', versionResult.reason)
+    }
   } finally {
     loading.value = false
   }
@@ -79,7 +99,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <div class="min-h-screen flex flex-col">
     <Menubar :model="menuItems">
       <template #start>
         <div class="flex items-center gap-2 px-3">
@@ -137,8 +157,27 @@ onMounted(async () => {
       </template>
     </Menubar>
 
-    <main class="p-6">
+    <main class="flex-1 p-6">
       <RouterView />
     </main>
+
+    <footer class="px-6 py-2">
+      <div
+        v-if="versionInfo"
+        class="text-xs text-surface-600 dark:text-surface-400 flex justify-center items-center"
+      >
+        <span>v{{ versionInfo.version }}</span>
+        <span
+          class="version-hash ml-1 font-mono inline-block max-w-0 overflow-hidden whitespace-nowrap transition-all duration-300"
+          >{{ versionInfo.gitCommit }}</span
+        >
+      </div>
+    </footer>
   </div>
 </template>
+
+<style scoped>
+footer:hover .version-hash {
+  max-width: 20rem;
+}
+</style>
