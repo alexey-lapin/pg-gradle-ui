@@ -23,6 +23,7 @@ function generateMessage(
   category: string,
   status: MessageStatus,
   daysAgo: number = 0,
+  payloadId: number | null = null,
 ): Message {
   const date = new Date()
   date.setDate(date.getDate() - daysAgo)
@@ -67,7 +68,7 @@ function generateMessage(
     msgCategory: category,
     correlationId: `corr-${Math.random().toString(36).substring(7)}`,
     payloadDate: date.toISOString().split('T')[0]!,
-    payloadId: Math.floor(Math.random() * 100000),
+    payloadId: payloadId || Math.floor(Math.random() * 100000),
     status,
     msgHeaders: headerVariations[id % headerVariations.length]!,
   }
@@ -115,7 +116,7 @@ export const messagesByQueue: Record<string, Message[]> = {
     generateMessage(4013, 'analytics.conversion', 'PROCESSED', 1),
   ],
   'data-aggregation': [
-    generateMessage(5001, 'aggregate.daily', 'PROCESSED', 0),
+    generateMessage(5001, 'aggregate.daily', 'PROCESSED', 0, 5001),
     generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
   ],
   'report-generation': [
@@ -157,5 +158,30 @@ export const payloadsByMessage: Record<string, unknown> = {
     recipient: 'newuser@example.com',
     emailType: 'welcome',
     body: 'Welcome to our service! We are excited to have you.',
+  },
+  '5001': {
+    recipient: 'newuser@example.com',
+    emailType: 'welcome',
+    body: 'Welcome to our service! We are excited to have you.',
+    qwer1: {
+      nested: {
+        deeper: {
+          key: 'value',
+          a: 'b',
+          b: 'c',
+          c: 'd'
+        }
+      }
+    },
+    qwer2: {
+      nested: {
+        deeper: {
+          key: 'value',
+          a: 'b',
+          b: 'c',
+          c: 'd'
+        }
+      }
+    }
   },
 }

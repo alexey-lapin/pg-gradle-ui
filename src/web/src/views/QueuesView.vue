@@ -10,7 +10,6 @@ import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import Tag from 'primevue/tag'
 import Message from 'primevue/message'
 import InputText from 'primevue/inputtext'
@@ -29,7 +28,6 @@ const messages = ref<MessageType[]>([])
 const loading = ref(false)
 const queuesLoading = ref(false)
 
-const payloadDialog = ref(false)
 const selectedPayload = ref<unknown>(null)
 const selectedMessage = ref<MessageType | null>(null)
 const payloadLoading = ref(false)
@@ -91,17 +89,17 @@ const loadMessages = async () => {
   }
 }
 
-const viewPayload = async (message: MessageType) => {
+const onRowClick = async (event: { data: MessageType }) => {
   if (!schemaStore.selectedSchema || !selectedQueue.value) return
 
-  selectedMessage.value = message
+  selectedMessage.value = event.data
   payloadLoading.value = true
-  payloadDialog.value = true
+  selectedPayload.value = null
   try {
     selectedPayload.value = await getMessagePayload(
       schemaStore.selectedSchema,
-      message.payloadDate,
-      message.payloadId,
+      event.data.payloadDate,
+      event.data.payloadId,
     )
   } catch (error) {
     console.error('Failed to load payload:', error)
@@ -208,6 +206,11 @@ const openPublishWithData = async (message: MessageType) => {
   }
 }
 
+const closePayloadPanel = () => {
+  selectedMessage.value = null
+  selectedPayload.value = null
+}
+
 watch(
   () => schemaStore.selectedSchema,
   () => {
@@ -221,6 +224,8 @@ watch(
 watch(selectedQueue, () => {
   currentPage.value = 0
   rsqlFilter.value = ''
+  selectedMessage.value = null
+  selectedPayload.value = null
   loadMessages()
 })
 
@@ -284,151 +289,129 @@ onMounted(() => {
         </div>
       </div>
 
-      <DataTable
-        v-if="selectedQueue"
-        :value="messages"
-        :loading="loading"
-        striped-rows
-        row-hover
-        paginator
-        lazy
-        :rows="queuesStore.pageSize"
-        :total-records="totalRecords"
-        table-style="table-layout: fixed"
-        @page="onPage"
-      >
-        <Column field="msgId" header="ID" class="w-1/12" />
-        <Column field="msgDate" header="Date" class="w-1/12" />
-        <Column field="msgCategory" header="Category" class="w-2/12" />
-        <Column field="correlationId" header="Correlation ID" class="w-2/12" />
-        <Column header="Headers" class="w-4/12">
-          <template #body="{ data }">
-            <div class="flex flex-col gap-1">
-              <div
-                v-for="(group, index) in getHeaderGroups(data.msgHeaders)"
-                :key="group.prefix + index"
-                :class="[
-                  'px-2 py-1 rounded border border-surface-300 dark:border-surface-600',
-                  getGroupClass(index),
-                ]"
-              >
-                <div
-                  v-for="[key, value] in group.headers"
-                  :key="key"
-                  class="text-xs font-mono text-surface-900 dark:text-surface-0 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative hover:bg-inherit cursor-default"
-                >
-                  {{ key }}: {{ value }}
+      <div v-if="selectedQueue" class="flex gap-4">
+        <div class="flex-1">
+          <DataTable
+            :value="messages"
+            :loading="loading"
+            striped-rows
+            row-hover
+            paginator
+            lazy
+            selection-mode="single"
+            :rows="queuesStore.pageSize"
+            :total-records="totalRecords"
+            table-style="table-layout: fixed"
+            @page="onPage"
+            @row-click="onRowClick"
+          >
+            <Column field="msgId" header="ID" class="w-1/12" />
+            <Column field="msgDate" header="Date" class="w-2/12" />
+            <Column field="msgCategory" header="Category" class="w-3/12" />
+            <Column header="Headers" class="w-4/12">
+              <template #body="{ data }">
+                <div class="flex flex-col gap-1">
+                  <div
+                    v-for="(group, index) in getHeaderGroups(data.msgHeaders)"
+                    :key="group.prefix + index"
+                    :class="[
+                      'px-2 py-1 rounded border border-surface-300 dark:border-surface-600',
+                      getGroupClass(index),
+                    ]"
+                  >
+                    <div
+                      v-for="[key, value] in group.headers"
+                      :key="key"
+                      class="text-xs font-mono text-surface-900 dark:text-surface-0 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative hover:bg-inherit cursor-default"
+                    >
+                      {{ key }}: {{ value }}
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </Column>
+            <Column field="status" header="Status" class="w-1/12">
+              <template #body="{ data }">
+                <Tag :value="data.status" :severity="getStatusSeverity(data.status)" />
+              </template>
+            </Column>
+            <Column header="Actions" class="w-1/12">
+              <template #body="{ data }">
+                <div class="flex gap-2">
+                  <Button
+                    title="Republish"
+                    icon="pi pi-envelope"
+                    severity="secondary"
+                    size="small"
+                    text
+                    @click.stop="openPublishWithData(data)"
+                  />
+                  <Button
+                    v-if="data.status === 'PROCESSED'"
+                    title="Mark as Pending"
+                    icon="pi pi-refresh"
+                    severity="primary"
+                    size="small"
+                    text
+                    @click.stop="changeStatus(data, 'PENDING')"
+                  />
+                  <Button
+                    v-else
+                    title="Mark as Processed"
+                    icon="pi pi-check"
+                    severity="secondary"
+                    size="small"
+                    text
+                    @click.stop="changeStatus(data, 'PROCESSED')"
+                  />
+                </div>
+              </template>
+            </Column>
+            <template #paginatorstart>
+              <span>Total: {{ totalRecords }} </span>
+            </template>
+            <template #paginatorend>
+              <Select
+                v-model="queuesStore.pageSize"
+                :options="[10, 20, 50, 100, 250]"
+                @change="onPage({ page: 0, rows: $event.value })"
+              />
+            </template>
+          </DataTable>
+        </div>
+
+        <div class="w-[500px]">
+          <div>
+            <div class="p-datatable-thead">
+              <div class="p-datatable-header-cell">
+                <div class="p-datatable-column-header-content">
+                  <span class="p-datatable-column-title">Payload</span>
+                  <span v-if="selectedMessage" class="text-sm"
+                    >[{{ selectedMessage.payloadDate }}:{{ selectedMessage.payloadId }}]</span
+                  >
+                  <div v-if="selectedMessage" class="p-datatable-filter p-datatable-popover-filter">
+                    <div class="flex gap-3">
+                      <span
+                        class="cursor-pointer"
+                        :class="payloadCopied ? 'pi pi-check' : 'pi pi-copy'"
+                        @click="copyPayload"
+                      ></span>
+                      <span class="cursor-pointer pi pi-times" @click="closePayloadPanel"></span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </template>
-        </Column>
-        <Column field="status" header="Status" class="w-1/12">
-          <template #body="{ data }">
-            <Tag :value="data.status" :severity="getStatusSeverity(data.status)" />
-          </template>
-        </Column>
-        <Column header="Actions" class="w-1/12">
-          <template #body="{ data }">
-            <div class="flex gap-2">
-              <Button
-                title="Retrieve Payload"
-                icon="pi pi-eye"
-                severity="secondary"
-                size="small"
-                text
-                @click="viewPayload(data)"
-              />
-              <Button
-                title="Republish"
-                icon="pi pi-envelope"
-                severity="secondary"
-                size="small"
-                text
-                @click="openPublishWithData(data)"
-              />
-              <Button
-                v-if="data.status === 'PROCESSED'"
-                title="Mark as Pending"
-                icon="pi pi-refresh"
-                severity="primary"
-                size="small"
-                text
-                @click="changeStatus(data, 'PENDING')"
-              />
-              <Button
-                v-else
-                title="Mark as Processed"
-                icon="pi pi-check"
-                severity="secondary"
-                size="small"
-                text
-                @click="changeStatus(data, 'PROCESSED')"
-              />
+            <div v-if="selectedMessage" class="p-4">
+              <pre
+                class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto flex1-1 text-xs"
+                >{{ JSON.stringify(selectedPayload, null, 2) }}</pre
+              >
             </div>
-          </template>
-        </Column>
-        <template #paginatorstart>
-          <span>Total: {{ totalRecords }} </span>
-        </template>
-        <template #paginatorend>
-          <Select
-            v-model="queuesStore.pageSize"
-            :options="[10, 20, 50, 100, 250]"
-            @change="onPage({ page: 0, rows: $event.value })"
-          />
-        </template>
-      </DataTable>
+            <div v-else class="p-4 rounded">Select a message to view payload</div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <Dialog
-      v-model:visible="payloadDialog"
-      header="Message Details"
-      class="w-[60vw]"
-      modal
-      dismissable-mask
-    >
-      <div v-if="payloadLoading" class="text-center p-4 text-surface-900 dark:text-surface-0">
-        Loading...
-      </div>
-      <div v-else class="space-y-3">
-        <div class="flex gap-6 text-sm">
-          <div>
-            <span class="font-semibold text-surface-600 dark:text-surface-400">ID:</span>
-            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
-              selectedMessage?.msgId
-            }}</span>
-          </div>
-          <div>
-            <span class="font-semibold text-surface-600 dark:text-surface-400">Category:</span>
-            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
-              selectedMessage?.msgCategory || '-'
-            }}</span>
-          </div>
-          <div>
-            <span class="font-semibold text-surface-600 dark:text-surface-400">Correlation:</span>
-            <span class="ml-2 text-surface-900 dark:text-surface-0">{{
-              selectedMessage?.correlationId || '-'
-            }}</span>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <div class="text-sm font-semibold text-surface-600 dark:text-surface-400">Payload</div>
-            <Button
-              :label="payloadCopied ? 'Copied!' : 'Copy'"
-              :icon="payloadCopied ? 'pi pi-check' : 'pi pi-copy'"
-              size="small"
-              text
-              @click="copyPayload"
-            />
-          </div>
-          <pre
-            class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto max-h-96"
-            >{{ JSON.stringify(selectedPayload, null, 2) }}</pre
-          >
-        </div>
-      </div>
-    </Dialog>
   </div>
 </template>
