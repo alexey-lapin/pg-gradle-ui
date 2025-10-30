@@ -21,8 +21,7 @@ const schemaStore = useSchemaStore()
 const queuesStore = useQueuesStore()
 
 const queues = ref<Queue[]>([])
-const selectedQueue = ref<Queue | null>(null)
-const queueInput = ref<string>('')
+const queueInput = ref<Queue | null>(null)
 const filteredQueues = ref<Queue[]>([])
 const messages = ref<MessageType[]>([])
 const loading = ref(false)
@@ -54,7 +53,7 @@ const searchQueues = (event: { query: string }) => {
 }
 
 const onQueueSelect = (event: { value: Queue }) => {
-  selectedQueue.value = event.value
+  queuesStore.selectedQueue = event.value
 }
 
 const loadQueues = async () => {
@@ -69,13 +68,13 @@ const loadQueues = async () => {
 }
 
 const loadMessages = async () => {
-  if (!schemaStore.selectedSchema || !selectedQueue.value) return
+  if (!schemaStore.selectedSchema || !queuesStore.selectedQueue) return
 
   loading.value = true
   try {
     const response = await getMessages(
       schemaStore.selectedSchema,
-      selectedQueue.value.queueName,
+      queuesStore.selectedQueue.queueName,
       currentPage.value,
       queuesStore.pageSize,
       rsqlFilter.value,
@@ -90,7 +89,7 @@ const loadMessages = async () => {
 }
 
 const onRowClick = async (event: { data: MessageType }) => {
-  if (!schemaStore.selectedSchema || !selectedQueue.value) return
+  if (!schemaStore.selectedSchema || !queuesStore.selectedQueue) return
 
   selectedMessage.value = event.data
   payloadLoading.value = true
@@ -127,12 +126,12 @@ const clearFilter = () => {
 }
 
 const changeStatus = async (message: MessageType, newStatus: MessageStatus) => {
-  if (!schemaStore.selectedSchema || !selectedQueue.value) return
+  if (!schemaStore.selectedSchema || !queuesStore.selectedQueue) return
 
   try {
     await updateMessageStatus(
       schemaStore.selectedSchema,
-      selectedQueue.value.queueName,
+      queuesStore.selectedQueue.queueName,
       message.msgDate,
       message.msgId,
       newStatus,
@@ -179,13 +178,13 @@ const getGroupClass = (index: number): string => {
 }
 
 const openPublish = () => {
-  if (!selectedQueue.value) return
-  queuesStore.setPublishData({ queue: selectedQueue.value })
+  if (!queuesStore.selectedQueue) return
+  queuesStore.setPublishData({ queue: queuesStore.selectedQueue })
   router.push({ name: 'publish' })
 }
 
 const openPublishWithData = async (message: MessageType) => {
-  if (!schemaStore.selectedSchema || !selectedQueue.value) return
+  if (!schemaStore.selectedSchema || !queuesStore.selectedQueue) return
 
   try {
     const payload = await getMessagePayload(
@@ -194,7 +193,7 @@ const openPublishWithData = async (message: MessageType) => {
       message.payloadId,
     )
     queuesStore.setPublishData({
-      queue: selectedQueue.value,
+      queue: queuesStore.selectedQueue,
       category: message.msgCategory,
       correlationId: message.correlationId,
       headers: JSON.stringify(message.msgHeaders, null, 2),
@@ -214,24 +213,31 @@ const closePayloadPanel = () => {
 watch(
   () => schemaStore.selectedSchema,
   () => {
-    selectedQueue.value = null
-    queueInput.value = ''
+    queuesStore.selectedQueue = null
+    queueInput.value = null
     messages.value = []
     loadQueues()
   },
 )
 
-watch(selectedQueue, () => {
-  currentPage.value = 0
-  rsqlFilter.value = ''
-  selectedMessage.value = null
-  selectedPayload.value = null
-  loadMessages()
-})
+watch(
+  () => queuesStore.selectedQueue,
+  () => {
+    currentPage.value = 0
+    rsqlFilter.value = ''
+    selectedMessage.value = null
+    selectedPayload.value = null
+    loadMessages()
+  },
+)
 
 onMounted(() => {
   if (schemaStore.selectedSchema) {
     loadQueues()
+    if (queuesStore.selectedQueue) {
+      queueInput.value = queuesStore.selectedQueue
+      loadMessages()
+    }
   }
 })
 </script>
@@ -258,9 +264,9 @@ onMounted(() => {
             class="min-w-80"
             @complete="searchQueues"
             @item-select="onQueueSelect"
-            @change="selectedQueue = $event.value ? selectedQueue : null"
+            @change="queuesStore.selectedQueue = $event.value ? queuesStore.selectedQueue : null"
           />
-          <IconField v-if="selectedQueue" class="flex-1">
+          <IconField v-if="queuesStore.selectedQueue" class="flex-1">
             <InputText
               v-model="rsqlFilter"
               placeholder="Filter (RSQL)"
@@ -270,7 +276,7 @@ onMounted(() => {
             <InputIcon class="pi pi-times cursor-pointer" @click="clearFilter" />
           </IconField>
           <Button
-            v-if="selectedQueue"
+            v-if="queuesStore.selectedQueue"
             label="Publish"
             icon="pi pi-envelope"
             severity="primary"
@@ -278,7 +284,7 @@ onMounted(() => {
             @click="openPublish"
           />
           <Button
-            v-if="selectedQueue"
+            v-if="queuesStore.selectedQueue"
             label="Refresh"
             icon="pi pi-refresh"
             severity="secondary"
@@ -289,7 +295,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-if="selectedQueue" class="flex gap-4">
+      <div v-if="queuesStore.selectedQueue" class="flex gap-4">
         <div class="flex-1">
           <DataTable
             :value="messages"
@@ -392,11 +398,16 @@ onMounted(() => {
                   <div v-if="selectedMessage" class="p-datatable-filter p-datatable-popover-filter">
                     <div class="flex gap-3">
                       <span
+                        title="Copy"
                         class="cursor-pointer"
                         :class="payloadCopied ? 'pi pi-check' : 'pi pi-copy'"
                         @click="copyPayload"
                       ></span>
-                      <span class="cursor-pointer pi pi-times" @click="closePayloadPanel"></span>
+                      <span
+                        title="Close"
+                        class="cursor-pointer pi pi-times"
+                        @click="closePayloadPanel"
+                      ></span>
                     </div>
                   </div>
                 </div>

@@ -6,6 +6,7 @@ import type { Queue } from '@/types/dbq.ts'
 
 export const useQueuesStore = defineStore('queues', () => {
   const pageSize = useLocalStorage('queues-page-size', 10)
+  const selectedQueue = ref<Queue | null>(null)
 
   const publishData: Ref<{
     queue: Queue | null
@@ -86,6 +87,7 @@ export const useQueuesStore = defineStore('queues', () => {
 
   return {
     pageSize,
+    selectedQueue,
     publishData,
     setPublishData,
     clearPublishData,
