@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/dbq-api'
 import type { Message as MessageType, MessageStatus, Queue } from '@/types/dbq'
-import AutoComplete from 'primevue/autocomplete'
+import AutoComplete, { type AutoCompleteOptionSelectEvent } from 'primevue/autocomplete'
 import Select from 'primevue/select'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -15,6 +15,7 @@ import Message from 'primevue/message'
 import InputText from 'primevue/inputtext'
 import InputIcon from 'primevue/inputicon'
 import IconField from 'primevue/iconfield'
+import FilterOverlay from '@/components/FilterOverlay.vue'
 
 const router = useRouter()
 const schemaStore = useSchemaStore()
@@ -36,6 +37,11 @@ const currentPage = ref(0)
 const totalRecords = ref(0)
 const rsqlFilter = ref('')
 
+const filterInputRef = ref<InstanceType<typeof InputText> | null>(null)
+const queueAutocompleteRef = ref<InstanceType<typeof AutoComplete> | null>(null)
+const filterOverlayVisible = ref(false)
+const filterInputPosition = ref({ top: 0, left: 0, width: 0 })
+
 const onPage = (event: { page: number; rows: number }) => {
   currentPage.value = event.page
   queuesStore.pageSize = event.rows
@@ -52,8 +58,14 @@ const searchQueues = (event: { query: string }) => {
   }
 }
 
-const onQueueSelect = (event: { value: Queue }) => {
-  queuesStore.selectedQueue = event.value
+const onQueueSelect = (event: AutoCompleteOptionSelectEvent) => {
+  queuesStore.selectedQueue = event.value as Queue
+  // Remove focus from the queue dropdown after selection
+  setTimeout(() => {
+    if (queueAutocompleteRef.value) {
+      queueAutocompleteRef.value.$el?.querySelector('input')?.blur()
+    }
+  }, 100)
 }
 
 const loadQueues = async () => {
@@ -121,8 +133,10 @@ const copyPayload = async () => {
 }
 
 const clearFilter = () => {
-  rsqlFilter.value = ''
-  loadMessages()
+  if (rsqlFilter.value) {
+    rsqlFilter.value = ''
+    loadMessages()
+  }
 }
 
 const changeStatus = async (message: MessageType, newStatus: MessageStatus) => {
@@ -210,6 +224,56 @@ const closePayloadPanel = () => {
   selectedPayload.value = null
 }
 
+const updateFilterInputPosition = () => {
+  if (filterInputRef.value) {
+    const inputElement = filterInputRef.value.$el as HTMLInputElement
+    const rect = inputElement.getBoundingClientRect()
+    filterInputPosition.value = {
+      top: rect.bottom + window.scrollY,
+      left: rect.left + window.scrollX,
+      width: rect.width,
+    }
+  }
+}
+
+const onFilterFocus = () => {
+  updateFilterInputPosition()
+  filterOverlayVisible.value = true
+}
+
+const onFilterBlur = () => {
+  // Delay closing to allow click on suggestions
+  setTimeout(() => {
+    filterOverlayVisible.value = false
+  }, 200)
+}
+
+const onFilterSelect = (value: string) => {
+  rsqlFilter.value = value
+  filterOverlayVisible.value = false
+  const inputElement = filterInputRef.value?.$el as HTMLInputElement
+  inputElement?.focus()
+}
+
+const handleGlobalKeydown = (event: KeyboardEvent) => {
+  // Handle '/' key to focus filter input when it's visible
+  if (event.key === '/' && queuesStore.selectedQueue) {
+    const target = event.target as HTMLElement
+    // Only trigger if not already in an input field
+    if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+      event.preventDefault()
+      nextTick(() => {
+        if (filterInputRef.value) {
+          const inputElement = filterInputRef.value.$el as HTMLInputElement
+          inputElement.focus()
+          updateFilterInputPosition()
+          filterOverlayVisible.value = true
+        }
+      })
+    }
+  }
+}
+
 watch(
   () => schemaStore.selectedSchema,
   () => {
@@ -232,6 +296,9 @@ watch(
 )
 
 onMounted(() => {
+  // Add global keydown listener for '/' hotkey
+  window.addEventListener('keydown', handleGlobalKeydown)
+
   if (schemaStore.selectedSchema) {
     loadQueues()
     if (queuesStore.selectedQueue) {
@@ -239,6 +306,11 @@ onMounted(() => {
       loadMessages()
     }
   }
+})
+
+onUnmounted(() => {
+  // Clean up event listener
+  window.removeEventListener('keydown', handleGlobalKeydown)
 })
 </script>
 
@@ -253,6 +325,7 @@ onMounted(() => {
         <div class="flex items-center gap-3">
           <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
           <AutoComplete
+            ref="queueAutocompleteRef"
             v-model="queueInput"
             :suggestions="filteredQueues"
             option-label="queueName"
@@ -268,9 +341,12 @@ onMounted(() => {
           />
           <IconField v-if="queuesStore.selectedQueue" class="flex-1">
             <InputText
+              ref="filterInputRef"
               v-model="rsqlFilter"
-              placeholder="Filter (RSQL)"
+              placeholder="Type / for RSQL filter suggestions"
               class="w-full"
+              @focus="onFilterFocus"
+              @blur="onFilterBlur"
               @keyup.enter="loadMessages"
             />
             <InputIcon class="pi pi-times cursor-pointer" @click="clearFilter" />
@@ -312,8 +388,9 @@ onMounted(() => {
             @row-click="onRowClick"
           >
             <Column field="msgId" header="ID" class="w-1/12" />
-            <Column field="msgDate" header="Date" class="w-2/12" />
+            <Column field="msgDate" header="Date" class="w-1/12" />
             <Column field="msgCategory" header="Category" class="w-3/12" />
+            <Column field="correlationId" header="Correlation Id" class="w-3/12" />
             <Column header="Headers" class="w-4/12">
               <template #body="{ data }">
                 <div class="flex flex-col gap-1">
@@ -386,7 +463,7 @@ onMounted(() => {
           </DataTable>
         </div>
 
-        <div class="w-[500px]">
+        <div class="w-1/4">
           <div>
             <div class="p-datatable-thead">
               <div class="p-datatable-header-cell">
@@ -424,5 +501,12 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <FilterOverlay
+      v-model="rsqlFilter"
+      v-model:visible="filterOverlayVisible"
+      :position="filterInputPosition"
+      @select="onFilterSelect"
+    />
   </div>
 </template>
