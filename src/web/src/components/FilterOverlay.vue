@@ -178,8 +178,9 @@ const handleKeydown = (event: KeyboardEvent) => {
     scrollToSelected()
   } else if (event.key === 'Enter') {
     event.preventDefault()
-    if (filteredSuggestions.value[selectedIndex.value]) {
-      selectSuggestion(filteredSuggestions.value[selectedIndex.value])
+    const filterSuggestion = filteredSuggestions.value[selectedIndex.value]
+    if (filterSuggestion) {
+      selectSuggestion(filterSuggestion)
     }
   } else if (event.key === 'Escape') {
     event.preventDefault()
