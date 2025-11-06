@@ -16,6 +16,8 @@ interface Props {
 
 defineProps<Props>()
 
+const selectedRow = defineModel<MessageType | null>('selectedMessage', { default: null })
+
 const emit = defineEmits<{
   page: [event: { page: number; rows: number }]
   'row-click': [message: MessageType]
@@ -28,13 +30,14 @@ const onPage = (event: { page: number; rows: number }) => {
 }
 
 const onRowClick = (event: { data: MessageType }) => {
+  selectedRow.value = event.data
   emit('row-click', event.data)
 }
-
 </script>
 
 <template>
   <DataTable
+    v-model:selection="selectedRow"
     :value="messages"
     :loading="loading"
     striped-rows

@@ -211,6 +211,7 @@ onMounted(() => {
       <div v-if="queuesStore.selectedQueue" class="flex gap-4">
         <div class="flex-1">
           <MessagesTable
+            v-model:selected-message="selectedMessage"
             :messages="messages"
             :loading="loading"
             :total-records="totalRecords"
