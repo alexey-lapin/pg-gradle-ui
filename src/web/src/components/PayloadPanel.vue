@@ -30,7 +30,7 @@ const copyPayload = async (payload: unknown) => {
 </script>
 
 <template>
-  <div>
+  <div class="sticky top-0">
     <div class="p-datatable-thead">
       <div class="p-datatable-header-cell">
         <div class="p-datatable-column-header-content">
