@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
@@ -7,6 +7,8 @@ import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/
 import type { Message as MessageType, MessageStatus, Queue } from '@/types/dbq'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
+import Popover from 'primevue/popover'
+import Checkbox from 'primevue/checkbox'
 import QueueSelector from '@/components/QueueSelector.vue'
 import RsqlFilterInput from '@/components/RsqlFilterInput.vue'
 import MessagesTable from '@/components/MessagesTable.vue'
@@ -28,6 +30,23 @@ const payloadLoading = ref(false)
 const currentPage = ref(0)
 const totalRecords = ref(0)
 const rsqlFilter = ref('')
+
+const columnSettingsPopover = ref()
+
+const allColumnsVisible = computed(() => {
+  return Object.values(queuesStore.visibleColumns).every((v) => v)
+})
+
+const toggleColumnSettings = (event: Event) => {
+  columnSettingsPopover.value.toggle(event)
+}
+
+const toggleAllColumns = () => {
+  const newValue = !allColumnsVisible.value
+  Object.keys(queuesStore.visibleColumns).forEach((key) => {
+    queuesStore.visibleColumns[key as keyof typeof queuesStore.visibleColumns] = newValue
+  })
+}
 
 const onPage = (event: { page: number; rows: number }) => {
   currentPage.value = event.page
@@ -190,12 +209,54 @@ onMounted(() => {
           />
           <Button
             v-if="queuesStore.selectedQueue"
+            title="Column Settings"
+            icon="pi pi-cog"
+            severity="secondary"
+            outlined
+            @click="toggleColumnSettings"
+          />
+          <Button
+            v-if="queuesStore.selectedQueue"
             label="Publish"
             icon="pi pi-envelope"
             severity="primary"
             outlined
             @click="openPublish"
           />
+          <Popover ref="columnSettingsPopover">
+            <div class="p-4 space-y-3 min-w-48">
+              <h3 class="font-semibold mb-3">Toggle Columns</h3>
+              <div
+                class="flex items-center gap-2 pb-2 mb-2 border-b border-surface-200 dark:border-surface-700"
+              >
+                <Checkbox
+                  :model-value="allColumnsVisible"
+                  input-id="toggle-all"
+                  binary
+                  @change="toggleAllColumns"
+                />
+                <label for="toggle-all">Toggle All</label>
+              </div>
+              <div
+                v-for="column in queuesStore.columnOptions"
+                :key="column.key"
+                class="flex items-center gap-2"
+              >
+                <Checkbox
+                  v-model="queuesStore.visibleColumns[column.key]"
+                  :input-id="column.key"
+                  binary
+                />
+                <label :for="column.key">{{ column.label }}</label>
+              </div>
+              <div class="pt-2 mt-2 border-t border-surface-200 dark:border-surface-700">
+                <div class="flex items-center gap-2">
+                  <Checkbox v-model="queuesStore.showPayloadPanel" input-id="show-payload" binary />
+                  <label for="show-payload">Payload</label>
+                </div>
+              </div>
+            </div>
+          </Popover>
           <Button
             v-if="queuesStore.selectedQueue"
             label="Refresh"
@@ -209,7 +270,7 @@ onMounted(() => {
       </div>
 
       <div v-if="queuesStore.selectedQueue" class="flex gap-4">
-        <div class="flex-1">
+        <div :class="queuesStore.showPayloadPanel ? 'flex-1' : 'w-full'">
           <MessagesTable
             v-model:selected-message="selectedMessage"
             :messages="messages"
@@ -224,7 +285,7 @@ onMounted(() => {
           />
         </div>
 
-        <div class="w-1/4">
+        <div v-if="queuesStore.showPayloadPanel" class="w-1/4">
           <PayloadPanel
             :message="selectedMessage"
             :payload="selectedPayload"

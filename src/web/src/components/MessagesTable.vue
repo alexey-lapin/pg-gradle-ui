@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Message as MessageType, MessageStatus } from '@/types/dbq'
+import { useQueuesStore } from '@/stores/queues'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Select from 'primevue/select'
@@ -15,6 +16,8 @@ interface Props {
 }
 
 defineProps<Props>()
+
+const queuesStore = useQueuesStore()
 
 const selectedRow = defineModel<MessageType | null>('selectedMessage', { default: null })
 
@@ -51,21 +54,36 @@ const onRowClick = (event: { data: MessageType }) => {
     @page="onPage"
     @row-click="onRowClick"
   >
-    <Column field="msgId" header="ID" class="w-1/12" />
-    <Column field="msgDate" header="Date" class="w-1/12" />
-    <Column field="msgCategory" header="Category" class="w-3/12" />
-    <Column field="correlationId" header="Correlation Id" class="w-3/12" />
-    <Column header="Headers" class="w-4/12">
+    <Column v-if="queuesStore.visibleColumns.msgId" field="msgId" header="ID" class="w-1/12" />
+    <Column
+      v-if="queuesStore.visibleColumns.msgDate"
+      field="msgDate"
+      header="Date"
+      class="w-1/12"
+    />
+    <Column
+      v-if="queuesStore.visibleColumns.msgCategory"
+      field="msgCategory"
+      header="Category"
+      class="w-3/12"
+    />
+    <Column
+      v-if="queuesStore.visibleColumns.correlationId"
+      field="correlationId"
+      header="Correlation Id"
+      class="w-3/12"
+    />
+    <Column v-if="queuesStore.visibleColumns.headers" header="Headers" class="w-4/12">
       <template #body="{ data }">
         <MessageHeadersCell :headers="data.msgHeaders" />
       </template>
     </Column>
-    <Column field="status" header="Status" class="w-1/12">
+    <Column v-if="queuesStore.visibleColumns.status" field="status" header="Status" class="w-1/12">
       <template #body="{ data }">
         <MessageStatusCell :status="data.status" />
       </template>
     </Column>
-    <Column header="Actions" class="w-1/12">
+    <Column v-if="queuesStore.visibleColumns.actions" header="Actions" class="w-1/12">
       <template #body="{ data }">
         <MessageActionsCell
           :message="data"

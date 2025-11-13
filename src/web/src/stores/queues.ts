@@ -8,6 +8,28 @@ export const useQueuesStore = defineStore('queues', () => {
   const pageSize = useLocalStorage('queues-page-size', 10)
   const selectedQueue = ref<Queue | null>(null)
 
+  const visibleColumns = useLocalStorage('queues-visible-columns', {
+    msgId: true,
+    msgDate: true,
+    msgCategory: true,
+    correlationId: true,
+    headers: true,
+    status: true,
+    actions: true
+  })
+
+  const showPayloadPanel = useLocalStorage('queues-show-payload-panel', true)
+
+  const columnOptions = [
+    { key: 'msgId', label: 'ID' },
+    { key: 'msgDate', label: 'Date' },
+    { key: 'msgCategory', label: 'Category' },
+    { key: 'correlationId', label: 'Correlation ID' },
+    { key: 'headers', label: 'Headers' },
+    { key: 'status', label: 'Status' },
+    { key: 'actions', label: 'Actions' }
+  ] as const
+
   const publishData: Ref<{
     queue: Queue | null
     category: string
@@ -88,6 +110,9 @@ export const useQueuesStore = defineStore('queues', () => {
   return {
     pageSize,
     selectedQueue,
+    visibleColumns,
+    showPayloadPanel,
+    columnOptions,
     publishData,
     setPublishData,
     clearPublishData,
