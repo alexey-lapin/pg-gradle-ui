@@ -109,8 +109,10 @@ onMounted(async () => {
         </div>
       </template>
       <template #item="{ item, label }">
-        <RouterLink v-if="item.route" v-slot="{ navigate, isActive }" :to="item.route" custom>
+        <RouterLink v-if="item.route" v-slot="{ navigate, href, isActive }" :to="item.route" custom>
           <Button
+            as="a"
+            :href="href"
             :label="typeof label === 'function' ? label() : label"
             :icon="item.icon"
             text
