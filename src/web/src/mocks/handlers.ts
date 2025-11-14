@@ -92,7 +92,7 @@ export const handlers = [
       },
       {
         name: 'EmailNotifier',
-        queueName: 'notifications-queue',
+        queueName: 'notifications',
         caller: 'com.example.notification.EmailService',
         isDown: false,
         count: 892,

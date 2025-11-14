@@ -11,6 +11,16 @@ import Message from 'primevue/message'
 const schemaStore = useSchemaStore()
 const listeners = ref<Listener[]>([])
 const loading = ref(false)
+const spinnerRotations = ref<Record<string, number>>({})
+
+const assignSpinnerRotations = (items: Listener[]) => {
+  spinnerRotations.value = items.reduce<Record<string, number>>((acc, listener) => {
+    acc[listener.name] = Math.floor(Math.random() * 360)
+    return acc
+  }, {})
+}
+
+const getSpinnerRotation = (listenerName: string) => spinnerRotations.value[listenerName] ?? 0
 
 const loadListeners = async () => {
   if (!schemaStore.selectedSchema) return
@@ -18,6 +28,7 @@ const loadListeners = async () => {
   loading.value = true
   try {
     listeners.value = await getListeners(schemaStore.selectedSchema)
+    assignSpinnerRotations(listeners.value)
   } catch (error) {
     console.error('Failed to load listeners:', error)
   } finally {
@@ -33,6 +44,7 @@ watch(
   () => schemaStore.selectedSchema,
   () => {
     listeners.value = []
+    spinnerRotations.value = {}
     loadListeners()
   },
 )
@@ -69,12 +81,44 @@ onMounted(() => {
         row-hover
         table-style="table-layout: fixed"
       >
-        <Column field="name" header="Listener" class="w-3/12" />
-        <Column field="queueName" header="Queue" class="w-2/12" />
+        <Column header="Listener" class="w-3/12">
+          <template #body="{ data }">
+            <div class="flex items-center gap-2">
+              <div class="w-6 flex justify-center">
+                <div
+                  v-if="!data.isDown"
+                  :style="{ transform: `rotate(${getSpinnerRotation(data.name)}deg)` }"
+                >
+                  <i
+                    class="pi pi-spinner pi-spin text-primary"
+                    title="POLLING"
+                    aria-hidden="true"
+                  />
+                </div>
+                <span
+                  v-else
+                  title="DOWN"
+                  class="inline-block w-2 h-2 rounded-full bg-surface-300"
+                  aria-hidden="true"
+                />
+              </div>
+              <span>{{ data.name }}</span>
+            </div>
+          </template>
+        </Column>
+        <Column field="queueName" header="Queue" class="w-2/12">
+          <template #body="{ data }">
+            <RouterLink v-slot="{ navigate, href }" :to="`/queues/${data.queueName}`" custom>
+              <Button as="a" :href="href" link size="small" @click="navigate">
+                {{ data.queueName }}
+              </Button>
+            </RouterLink>
+          </template>
+        </Column>
         <Column header="Caller" class="w-3/12">
           <template #body="{ data }">
             <div
-              class="text-sm text-surface-900 dark:text-surface-0 overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible hover:z-10 hover:relative cursor-default"
+              class="text-sm overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible"
             >
               {{ data.caller }}
             </div>
@@ -84,16 +128,6 @@ onMounted(() => {
         <Column field="lastSuccessfulExecution" header="Last Success" class="w-2/12">
           <template #body="{ data }">
             {{ formatTimestamp(data.lastSuccessfulExecution) }}
-          </template>
-        </Column>
-        <Column field="isDown" header="Status" class="w-1/12">
-          <template #body="{ data }">
-            <span
-              :class="[
-                'inline-block w-2 h-2 rounded-full',
-                data.isDown ? 'bg-surface-300' : 'bg-primary-500',
-              ]"
-            ></span>
           </template>
         </Column>
       </DataTable>

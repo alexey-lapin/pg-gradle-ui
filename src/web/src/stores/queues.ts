@@ -15,7 +15,7 @@ export const useQueuesStore = defineStore('queues', () => {
     correlationId: true,
     headers: true,
     status: true,
-    actions: true
+    actions: true,
   })
 
   const showPayloadPanel = useLocalStorage('queues-show-payload-panel', true)
@@ -27,7 +27,7 @@ export const useQueuesStore = defineStore('queues', () => {
     { key: 'correlationId', label: 'Correlation ID' },
     { key: 'headers', label: 'Headers' },
     { key: 'status', label: 'Status' },
-    { key: 'actions', label: 'Actions' }
+    { key: 'actions', label: 'Actions' },
   ] as const
 
   const publishData: Ref<{
