@@ -13,6 +13,11 @@ repositories {
     mavenCentral()
 }
 
+node {
+    download = true
+    npmCommand = project.findProperty("npmCommand") as String? ?: "npm"
+}
+
 dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.30")
     compileOnly("org.projectlombok:lombok:1.18.30")
