@@ -108,7 +108,7 @@ onMounted(() => {
         </Column>
         <Column field="queueName" header="Queue" class="w-2/12">
           <template #body="{ data }">
-            <RouterLink v-slot="{ navigate, href }" :to="`/queues/${data.queueName}`" custom>
+            <RouterLink v-slot="{ navigate, href }" :to="`/massages/${data.queueName}`" custom>
               <Button as="a" :href="href" link size="small" @click="navigate">
                 {{ data.queueName }}
               </Button>

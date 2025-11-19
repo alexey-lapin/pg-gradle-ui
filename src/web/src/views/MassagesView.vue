@@ -195,7 +195,7 @@ onMounted(() => {
     <div v-else class="space-y-4">
       <div class="space-y-4">
         <div class="flex items-center gap-3">
-          <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Queue Explorer</h1>
+          <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Massages Explorer</h1>
           <QueueSelector
             v-model="queuesStore.selectedQueue"
             :queues="queues"

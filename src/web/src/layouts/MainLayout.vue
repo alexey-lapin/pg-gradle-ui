@@ -47,9 +47,9 @@ const toggleUserInfo = (event: Event) => {
 
 const menuItems = ref<MenuItem[]>([
   {
-    label: 'Queues',
-    icon: 'pi pi-list',
-    route: '/queues',
+    label: 'Massages',
+    icon: 'pi pi-envelope',
+    route: '/massages',
   },
   {
     label: 'Exceptions',

@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import QueuesView from '@/views/QueuesView.vue'
+import MassagesView from '@/views/MassagesView.vue'
 import ExceptionsView from '@/views/ExceptionsView.vue'
 import ModulesView from '@/views/ModulesView.vue'
 import PublishView from '@/views/PublishView.vue'
@@ -10,24 +10,24 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/queues',
+      redirect: '/massages',
     },
     {
-      path: '/queues',
-      name: 'queues',
-      component: QueuesView,
+      path: '/massages',
+      name: 'massages',
+      component: MassagesView,
     },
     {
-      path: '/queues/:queueName',
-      name: 'queues-named',
-      component: QueuesView,
+      path: '/massages/:queueName',
+      name: 'massages-named',
+      component: MassagesView,
       beforeEnter: (to) => {
         const queueName = to.params.queueName as string
         if (queueName) {
           const queuesStore = useQueuesStore()
           queuesStore.selectedQueue = { queueName, schemaName: '' }
         }
-        return { name: 'queues' }
+        return { name: 'massages' }
       },
     },
     {
