@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MassagesView from '@/views/MassagesView.vue'
 import ExceptionsView from '@/views/ExceptionsView.vue'
-import ModulesView from '@/views/ModulesView.vue'
+import ListenersView from '@/views/ListenersView.vue'
 import PublishView from '@/views/PublishView.vue'
 import { useQueuesStore } from '@/stores/queues'
 import { useSchemaStore } from '@/stores/schema'
@@ -47,9 +47,9 @@ const router = createRouter({
       component: ExceptionsView,
     },
     {
-      path: '/modules',
-      name: 'modules',
-      component: ModulesView,
+      path: '/listeners',
+      name: 'listeners',
+      component: ListenersView,
     },
   ],
 })

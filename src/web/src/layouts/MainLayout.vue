@@ -42,14 +42,14 @@ const toggleUserInfo = (event: Event) => {
 
 const menuItems = ref<MenuItem[]>([
   {
+    label: 'Listeners',
+    icon: 'pi pi-headphones',
+    route: '/listeners',
+  },
+  {
     label: 'Massages',
     icon: 'pi pi-envelope',
     route: '/massages',
-  },
-  {
-    label: 'Modules',
-    icon: 'pi pi-box',
-    route: '/modules',
   },
 ])
 
