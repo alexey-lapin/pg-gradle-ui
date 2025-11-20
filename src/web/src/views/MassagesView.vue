@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useTitle } from '@vueuse/core'
 import { useSchemaStore } from '@/stores/schema'
 import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/dbq-api'
@@ -17,6 +18,8 @@ import SchemaSelectionPrompt from '@/components/SchemaSelectionPrompt.vue'
 const router = useRouter()
 const schemaStore = useSchemaStore()
 const queuesStore = useQueuesStore()
+const defaultTitle = document?.title || 'dbq Admin'
+const pageTitle = useTitle(defaultTitle)
 
 const queues = ref<Queue[]>([])
 const messages = ref<MessageType[]>([])
@@ -156,12 +159,22 @@ const closePayloadPanel = () => {
   selectedPayload.value = null
 }
 
+const updatePageTitle = () => {
+  const queueName = queuesStore.selectedQueue?.queueName
+  if (schemaStore.selectedSchema && queueName) {
+    pageTitle.value = `${queueName} | ${defaultTitle}`
+  } else {
+    pageTitle.value = defaultTitle
+  }
+}
+
 watch(
   () => schemaStore.selectedSchema,
   () => {
     queuesStore.selectedQueue = null
     messages.value = []
     loadQueues()
+    updatePageTitle()
   },
 )
 
@@ -173,16 +186,22 @@ watch(
     selectedMessage.value = null
     selectedPayload.value = null
     loadMessages()
+    updatePageTitle()
   },
 )
 
 onMounted(() => {
+  updatePageTitle()
   if (schemaStore.selectedSchema) {
     loadQueues()
     if (queuesStore.selectedQueue) {
       loadMessages()
     }
   }
+})
+
+onBeforeUnmount(() => {
+  pageTitle.value = defaultTitle
 })
 </script>
 
