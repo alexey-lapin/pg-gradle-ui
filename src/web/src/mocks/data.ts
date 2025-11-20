@@ -118,6 +118,17 @@ export const messagesByQueue: Record<string, Message[]> = {
   'data-aggregation': [
     generateMessage(5001, 'aggregate.daily', 'PROCESSED', 0, 5001),
     generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
+    generateMessage(5002, 'aggregate.weekly', 'PENDING', 1),
   ],
   'report-generation': [
     generateMessage(6001, 'report.sales', 'PROCESSED', 0),
@@ -174,6 +185,26 @@ export const payloadsByMessage: Record<string, unknown> = {
       }
     },
     qwer2: {
+      nested: {
+        deeper: {
+          key: 'value',
+          a: 'b',
+          b: 'c',
+          c: 'd'
+        }
+      }
+    },
+    qwer3: {
+      nested: {
+        deeper: {
+          key: 'value',
+          a: 'b',
+          b: 'c',
+          c: 'd'
+        }
+      }
+    },
+    qwer4: {
       nested: {
         deeper: {
           key: 'value',

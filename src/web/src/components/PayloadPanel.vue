@@ -30,7 +30,7 @@ const copyPayload = async (payload: unknown) => {
 </script>
 
 <template>
-  <div class="sticky top-0">
+  <div class="sticky top-6 max-h-[calc(100vh-8rem)] overflow-auto">
     <div class="p-datatable-thead">
       <div class="p-datatable-header-cell">
         <div class="p-datatable-column-header-content">
@@ -54,7 +54,7 @@ const copyPayload = async (payload: unknown) => {
     </div>
     <div v-if="message" class="p-4">
       <pre
-        class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto text-xs"
+        class="bg-surface-100 dark:bg-surface-800 text-surface-900 dark:text-surface-0 p-4 rounded overflow-auto text-xs max-h-[calc(100vh-16rem)]"
         >{{ JSON.stringify(payload, null, 2) }}</pre
       >
     </div>
