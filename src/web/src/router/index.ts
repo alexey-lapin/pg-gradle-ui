@@ -4,6 +4,7 @@ import ExceptionsView from '@/views/ExceptionsView.vue'
 import ModulesView from '@/views/ModulesView.vue'
 import PublishView from '@/views/PublishView.vue'
 import { useQueuesStore } from '@/stores/queues'
+import { useSchemaStore } from '@/stores/schema'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -18,10 +19,15 @@ const router = createRouter({
       component: MassagesView,
     },
     {
-      path: '/massages/:queueName',
+      path: '/massages/:schemaName/:queueName',
       name: 'massages-named',
       component: MassagesView,
       beforeEnter: (to) => {
+        const schemaName = to.params.schemaName as string
+        if (schemaName) {
+          const schemaStore = useSchemaStore()
+          schemaStore.selectedSchema = schemaName
+        }
         const queueName = to.params.queueName as string
         if (queueName) {
           const queuesStore = useQueuesStore()

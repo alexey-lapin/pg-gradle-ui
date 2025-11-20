@@ -6,13 +6,13 @@ import { useQueuesStore } from '@/stores/queues'
 import { getMessagePayload, getMessages, updateMessageStatus } from '@/services/dbq-api'
 import type { Message as MessageType, MessageStatus, Queue } from '@/types/dbq'
 import Button from 'primevue/button'
-import Message from 'primevue/message'
 import Popover from 'primevue/popover'
 import Checkbox from 'primevue/checkbox'
 import QueueSelector from '@/components/QueueSelector.vue'
 import RsqlFilterInput from '@/components/RsqlFilterInput.vue'
 import MessagesTable from '@/components/MessagesTable.vue'
 import PayloadPanel from '@/components/PayloadPanel.vue'
+import SchemaSelectionPrompt from '@/components/SchemaSelectionPrompt.vue'
 
 const router = useRouter()
 const schemaStore = useSchemaStore()
@@ -188,9 +188,7 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
-    <Message v-if="!schemaStore.selectedSchema" severity="info">
-      Please select a schema from the navbar to continue
-    </Message>
+    <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
 
     <div v-else class="space-y-4">
       <div class="space-y-4">

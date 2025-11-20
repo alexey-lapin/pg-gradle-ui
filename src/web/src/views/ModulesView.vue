@@ -6,7 +6,7 @@ import type { Listener } from '@/types/dbq'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Button from 'primevue/button'
-import Message from 'primevue/message'
+import SchemaSelectionPrompt from '@/components/SchemaSelectionPrompt.vue'
 
 const schemaStore = useSchemaStore()
 const listeners = ref<Listener[]>([])
@@ -58,9 +58,7 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
-    <Message v-if="!schemaStore.selectedSchema" severity="info">
-      Please select a schema from the navbar to continue
-    </Message>
+    <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
 
     <div v-else class="space-y-4">
       <div class="flex items-center justify-between">
@@ -108,7 +106,11 @@ onMounted(() => {
         </Column>
         <Column field="queueName" header="Queue" class="w-2/12">
           <template #body="{ data }">
-            <RouterLink v-slot="{ navigate, href }" :to="`/massages/${data.queueName}`" custom>
+            <RouterLink
+              v-slot="{ navigate, href }"
+              :to="`/massages/${schemaStore.selectedSchema}/${data.queueName}`"
+              custom
+            >
               <Button as="a" :href="href" link size="small" @click="navigate">
                 {{ data.queueName }}
               </Button>

@@ -1,25 +1,14 @@
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
-
-const STORAGE_KEY = 'dbq-selected-schema'
+import { type Ref, ref } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
 
 export const useSchemaStore = defineStore('schema', () => {
-  const selectedSchema = ref<string | null>(localStorage.getItem(STORAGE_KEY))
+  const selectedSchema = ref<string | null>()
 
-  watch(selectedSchema, (newSchema) => {
-    if (newSchema) {
-      localStorage.setItem(STORAGE_KEY, newSchema)
-    } else {
-      localStorage.removeItem(STORAGE_KEY)
-    }
-  })
-
-  function setSchema(schema: string | null) {
-    selectedSchema.value = schema
-  }
+  const preferredSchema: Ref<string | null> = useLocalStorage('dbq-preferred-schema', null)
 
   return {
     selectedSchema,
-    setSchema,
+    preferredSchema,
   }
 })

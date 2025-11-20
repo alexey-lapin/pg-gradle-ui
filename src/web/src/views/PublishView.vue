@@ -8,8 +8,8 @@ import AutoComplete from 'primevue/autocomplete'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import Button from 'primevue/button'
-import Message from 'primevue/message'
 import type { Queue } from '@/types/dbq.ts'
+import SchemaSelectionPrompt from '@/components/SchemaSelectionPrompt.vue'
 
 const router = useRouter()
 const schemaStore = useSchemaStore()
@@ -175,9 +175,7 @@ const handleCancel = () => {
 
 <template>
   <div class="space-y-4">
-    <Message v-if="!schemaStore.selectedSchema" severity="info">
-      Please select a schema from the navbar to continue
-    </Message>
+    <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
 
     <div v-else class="space-y-4">
       <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Publish Message</h1>

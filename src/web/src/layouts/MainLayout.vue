@@ -1,21 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useDark, useToggle } from '@vueuse/core'
-import { useSchemaStore } from '@/stores/schema'
-import { getSchemas, getUserInfo, getVersionInfo } from '@/services/dbq-api'
-import Select from 'primevue/select'
+import { getUserInfo, getVersionInfo } from '@/services/dbq-api'
 import Menubar from 'primevue/menubar'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import Avatar from 'primevue/avatar'
 import Popover from 'primevue/popover'
+import SchemaSelector from '@/components/SchemaSelector.vue'
 import type { MenuItem } from 'primevue/menuitem'
 import type { UserInfo, VersionInfo } from '@/types/dbq'
 
-const schemaStore = useSchemaStore()
-
-const schemas = ref<string[]>([])
-const loading = ref(false)
 const userInfo = ref<UserInfo | null>(null)
 const versionInfo = ref<VersionInfo | null>(null)
 const avatarPopover = ref()
@@ -64,36 +59,18 @@ const menuItems = ref<MenuItem[]>([
 ])
 
 onMounted(async () => {
-  loading.value = true
-  try {
-    const [schemasResult, userResult, versionResult] = await Promise.allSettled([
-      getSchemas(),
-      getUserInfo(),
-      getVersionInfo(),
-    ])
+  const [userResult, versionResult] = await Promise.allSettled([getUserInfo(), getVersionInfo()])
 
-    if (schemasResult.status === 'fulfilled') {
-      schemas.value = schemasResult.value
-      if (!schemaStore.selectedSchema && schemas.value.length > 0) {
-        schemaStore.setSchema(schemas.value[0] ?? null)
-      }
-    } else {
-      console.error('Failed to load schemas:', schemasResult.reason)
-    }
+  if (userResult.status === 'fulfilled') {
+    userInfo.value = userResult.value
+  } else {
+    console.error('Failed to load user info:', userResult.reason)
+  }
 
-    if (userResult.status === 'fulfilled') {
-      userInfo.value = userResult.value
-    } else {
-      console.error('Failed to load user info:', userResult.reason)
-    }
-
-    if (versionResult.status === 'fulfilled') {
-      versionInfo.value = versionResult.value
-    } else {
-      console.error('Failed to load version info:', versionResult.reason)
-    }
-  } finally {
-    loading.value = false
+  if (versionResult.status === 'fulfilled') {
+    versionInfo.value = versionResult.value
+  } else {
+    console.error('Failed to load version info:', versionResult.reason)
   }
 })
 </script>
@@ -124,13 +101,7 @@ onMounted(async () => {
       <template #end>
         <div class="flex items-center gap-2 px-3">
           <Button :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'" text @click="toggleDark()" />
-          <Select
-            v-model="schemaStore.selectedSchema"
-            :options="schemas"
-            placeholder="Select schema"
-            :loading="loading"
-            class="w-48"
-          />
+          <SchemaSelector />
           <Avatar
             :label="avatarLabel"
             shape="square"
