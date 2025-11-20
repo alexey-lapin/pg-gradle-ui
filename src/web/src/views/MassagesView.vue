@@ -207,109 +207,108 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="space-y-4">
-    <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
-
-    <div v-else class="space-y-4">
-      <div class="space-y-4">
-        <div class="flex items-center gap-3">
-          <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Massages Explorer</h1>
-          <QueueSelector
-            v-model="queuesStore.selectedQueue"
-            :queues="queues"
-            :loading="queuesLoading"
-          />
-          <RsqlFilterInput
-            v-if="queuesStore.selectedQueue"
-            v-model="rsqlFilter"
-            @search="loadMessages"
-            @clear="loadMessages"
-          />
-          <Button
-            v-if="queuesStore.selectedQueue"
-            title="Column Settings"
-            icon="pi pi-cog"
-            severity="secondary"
-            outlined
-            @click="toggleColumnSettings"
-          />
-          <Button
-            v-if="queuesStore.selectedQueue"
-            label="Publish"
-            icon="pi pi-envelope"
-            severity="primary"
-            outlined
-            @click="openPublish"
-          />
-          <Popover ref="columnSettingsPopover">
-            <div class="p-4 space-y-3 min-w-48">
-              <h3 class="font-semibold mb-3">Toggle Columns</h3>
-              <div
-                class="flex items-center gap-2 pb-2 mb-2 border-b border-surface-200 dark:border-surface-700"
-              >
-                <Checkbox
-                  :model-value="allColumnsVisible"
-                  input-id="toggle-all"
-                  binary
-                  @change="toggleAllColumns"
-                />
-                <label for="toggle-all">Toggle All</label>
-              </div>
-              <div
-                v-for="column in queuesStore.columnOptions"
-                :key="column.key"
-                class="flex items-center gap-2"
-              >
-                <Checkbox
-                  v-model="queuesStore.visibleColumns[column.key]"
-                  :input-id="column.key"
-                  binary
-                />
-                <label :for="column.key">{{ column.label }}</label>
-              </div>
-              <div class="pt-2 mt-2 border-t border-surface-200 dark:border-surface-700">
-                <div class="flex items-center gap-2">
-                  <Checkbox v-model="queuesStore.showPayloadPanel" input-id="show-payload" binary />
-                  <label for="show-payload">Payload</label>
-                </div>
+    <div class="space-y-4">
+      <div class="h-12 flex items-center gap-3">
+        <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Massages Explorer</h1>
+        <QueueSelector
+          v-if="schemaStore.selectedSchema"
+          v-model="queuesStore.selectedQueue"
+          :queues="queues"
+          :loading="queuesLoading"
+        />
+        <RsqlFilterInput
+          v-if="queuesStore.selectedQueue"
+          v-model="rsqlFilter"
+          @search="loadMessages"
+          @clear="loadMessages"
+        />
+        <Button
+          v-if="queuesStore.selectedQueue"
+          title="Column Settings"
+          icon="pi pi-cog"
+          severity="secondary"
+          outlined
+          @click="toggleColumnSettings"
+        />
+        <Button
+          v-if="queuesStore.selectedQueue"
+          label="Publish"
+          icon="pi pi-envelope"
+          severity="primary"
+          outlined
+          @click="openPublish"
+        />
+        <Popover ref="columnSettingsPopover">
+          <div class="p-4 space-y-3 min-w-48">
+            <h3 class="font-semibold mb-3">Toggle Columns</h3>
+            <div
+              class="flex items-center gap-2 pb-2 mb-2 border-b border-surface-200 dark:border-surface-700"
+            >
+              <Checkbox
+                :model-value="allColumnsVisible"
+                input-id="toggle-all"
+                binary
+                @change="toggleAllColumns"
+              />
+              <label for="toggle-all">Toggle All</label>
+            </div>
+            <div
+              v-for="column in queuesStore.columnOptions"
+              :key="column.key"
+              class="flex items-center gap-2"
+            >
+              <Checkbox
+                v-model="queuesStore.visibleColumns[column.key]"
+                :input-id="column.key"
+                binary
+              />
+              <label :for="column.key">{{ column.label }}</label>
+            </div>
+            <div class="pt-2 mt-2 border-t border-surface-200 dark:border-surface-700">
+              <div class="flex items-center gap-2">
+                <Checkbox v-model="queuesStore.showPayloadPanel" input-id="show-payload" binary />
+                <label for="show-payload">Payload</label>
               </div>
             </div>
-          </Popover>
-          <Button
-            v-if="queuesStore.selectedQueue"
-            label="Refresh"
-            icon="pi pi-refresh"
-            severity="secondary"
-            :loading="loading"
-            outlined
-            @click="loadMessages"
-          />
-        </div>
+          </div>
+        </Popover>
+        <Button
+          v-if="queuesStore.selectedQueue"
+          label="Refresh"
+          icon="pi pi-refresh"
+          severity="secondary"
+          :loading="loading"
+          outlined
+          @click="loadMessages"
+        />
+      </div>
+    </div>
+
+    <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
+
+    <div v-if="queuesStore.selectedQueue" class="flex gap-4">
+      <div :class="queuesStore.showPayloadPanel ? 'flex-1' : 'w-full'">
+        <MessagesTable
+          v-model:selected-message="selectedMessage"
+          :messages="messages"
+          :loading="loading"
+          :total-records="totalRecords"
+          :page-size="queuesStore.pageSize"
+          @page="onPage"
+          @row-click="onRowClick"
+          @change-status="changeStatus"
+          @republish="openPublishWithData"
+          @update:page-size="queuesStore.pageSize = $event"
+        />
       </div>
 
-      <div v-if="queuesStore.selectedQueue" class="flex gap-4">
-        <div :class="queuesStore.showPayloadPanel ? 'flex-1' : 'w-full'">
-          <MessagesTable
-            v-model:selected-message="selectedMessage"
-            :messages="messages"
-            :loading="loading"
-            :total-records="totalRecords"
-            :page-size="queuesStore.pageSize"
-            @page="onPage"
-            @row-click="onRowClick"
-            @change-status="changeStatus"
-            @republish="openPublishWithData"
-            @update:page-size="queuesStore.pageSize = $event"
-          />
-        </div>
-
-        <div v-if="queuesStore.showPayloadPanel" class="w-1/4">
-          <PayloadPanel
-            :message="selectedMessage"
-            :payload="selectedPayload"
-            :loading="payloadLoading"
-            @close="closePayloadPanel"
-          />
-        </div>
+      <div v-if="queuesStore.showPayloadPanel" class="w-1/4">
+        <PayloadPanel
+          :message="selectedMessage"
+          :payload="selectedPayload"
+          :loading="payloadLoading"
+          @close="closePayloadPanel"
+        />
       </div>
     </div>
   </div>

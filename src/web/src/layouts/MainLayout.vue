@@ -47,11 +47,6 @@ const menuItems = ref<MenuItem[]>([
     route: '/massages',
   },
   {
-    label: 'Exceptions',
-    icon: 'pi pi-exclamation-triangle',
-    route: '/exceptions',
-  },
-  {
     label: 'Modules',
     icon: 'pi pi-box',
     route: '/modules',

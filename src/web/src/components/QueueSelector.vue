@@ -51,7 +51,7 @@ watch(
     v-model="queueInput"
     :suggestions="filteredQueues"
     option-label="queueName"
-    placeholder="Select a queue"
+    placeholder="Select queue"
     :loading="loading"
     dropdown
     force-selection

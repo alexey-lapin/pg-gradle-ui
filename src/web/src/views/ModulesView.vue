@@ -58,81 +58,78 @@ onMounted(() => {
 
 <template>
   <div class="space-y-4">
+    <div class="h-12 flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Listeners</h1>
+      <Button
+        v-if="schemaStore.selectedSchema"
+        label="Refresh"
+        icon="pi pi-refresh"
+        severity="secondary"
+        :loading="loading"
+        outlined
+        @click="loadListeners"
+      />
+    </div>
+
     <SchemaSelectionPrompt v-if="!schemaStore.selectedSchema" />
 
-    <div v-else class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h1 class="text-3xl font-bold text-surface-900 dark:text-surface-0">Listeners</h1>
-        <Button
-          label="Refresh"
-          icon="pi pi-refresh"
-          severity="secondary"
-          :loading="loading"
-          outlined
-          @click="loadListeners"
-        />
-      </div>
-      <DataTable
-        :value="listeners"
-        :loading="loading"
-        striped-rows
-        row-hover
-        table-style="table-layout: fixed"
-      >
-        <Column header="Listener" class="w-3/12">
-          <template #body="{ data }">
-            <div class="flex items-center gap-2">
-              <div class="w-6 flex justify-center">
-                <div
-                  v-if="!data.isDown"
-                  :style="{ transform: `rotate(${getSpinnerRotation(data.name)}deg)` }"
-                >
-                  <i
-                    class="pi pi-spinner pi-spin text-primary"
-                    title="POLLING"
-                    aria-hidden="true"
-                  />
-                </div>
-                <span
-                  v-else
-                  title="DOWN"
-                  class="inline-block w-2 h-2 rounded-full bg-surface-300"
-                  aria-hidden="true"
-                />
+    <DataTable
+      v-else
+      :value="listeners"
+      :loading="loading"
+      striped-rows
+      row-hover
+      table-style="table-layout: fixed"
+    >
+      <Column header="Listener" class="w-3/12">
+        <template #body="{ data }">
+          <div class="flex items-center gap-2">
+            <div class="w-6 flex justify-center">
+              <div
+                v-if="!data.isDown"
+                :style="{ transform: `rotate(${getSpinnerRotation(data.name)}deg)` }"
+              >
+                <i class="pi pi-spinner pi-spin text-primary" title="POLLING" aria-hidden="true" />
               </div>
-              <span>{{ data.name }}</span>
+              <span
+                v-else
+                title="DOWN"
+                class="inline-block w-2 h-2 rounded-full bg-surface-300"
+                aria-hidden="true"
+              />
             </div>
-          </template>
-        </Column>
-        <Column field="queueName" header="Queue" class="w-2/12">
-          <template #body="{ data }">
-            <RouterLink
-              v-slot="{ navigate, href }"
-              :to="`/massages/${schemaStore.selectedSchema}/${data.queueName}`"
-              custom
-            >
-              <Button as="a" :href="href" link size="small" @click="navigate">
-                {{ data.queueName }}
-              </Button>
-            </RouterLink>
-          </template>
-        </Column>
-        <Column header="Caller" class="w-3/12">
-          <template #body="{ data }">
-            <div
-              class="text-sm overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible"
-            >
-              {{ data.caller }}
-            </div>
-          </template>
-        </Column>
-        <Column field="count" header="Count" class="w-1/12" />
-        <Column field="lastSuccessfulExecution" header="Last Success" class="w-2/12">
-          <template #body="{ data }">
-            {{ formatTimestamp(data.lastSuccessfulExecution) }}
-          </template>
-        </Column>
-      </DataTable>
-    </div>
+            <span>{{ data.name }}</span>
+          </div>
+        </template>
+      </Column>
+      <Column field="queueName" header="Queue" class="w-2/12">
+        <template #body="{ data }">
+          <RouterLink
+            v-slot="{ navigate, href }"
+            :to="`/massages/${schemaStore.selectedSchema}/${data.queueName}`"
+            custom
+          >
+            <Button as="a" :href="href" link size="small" @click="navigate">
+              {{ data.queueName }}
+            </Button>
+          </RouterLink>
+        </template>
+      </Column>
+      <Column header="Caller" class="w-3/12">
+        <template #body="{ data }">
+          <div
+            class="text-sm overflow-hidden text-ellipsis whitespace-nowrap hover:whitespace-normal hover:break-all hover:overflow-visible"
+          >
+            {{ data.caller }}
+          </div>
+        </template>
+      </Column>
+      <Column field="count" header="Count" class="w-1/12" />
+      <Column field="lastSuccessfulExecution" header="Last Success" class="w-2/12">
+        <template #body="{ data }">
+          {{ formatTimestamp(data.lastSuccessfulExecution) }}
+        </template>
+      </Column>
+    </DataTable>
   </div>
 </template>
